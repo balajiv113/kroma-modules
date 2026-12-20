@@ -1,10 +1,10 @@
-name: Tamil Indexer
+name: Kroma modules
 
 on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['*@*']
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
       contents: write
       pages: write
     concurrency:
-      group: indexer-${{ startsWith(github.ref, 'refs/tags/') && 'publish' || github.ref }}
+      group: modules-${{ startsWith(github.ref, 'refs/tags/') && 'publish' || github.ref }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -27,20 +27,26 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.4
-      - name: Check release version
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          version=$(jq -er .version module.json)
-          test "$GITHUB_REF_NAME" = "v$version"
-          test "$(jq -er .id module.json)" = tv.kroma.tamilmv
       - name: Test, validate and package
-        run: ./build.sh
+        id: build
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            ./build.sh
+            exit 0
+          fi
+          id=${GITHUB_REF_NAME%@*}
+          [[ $id =~ ^[a-z0-9][a-z0-9.-]+$ ]]
+          version=$(jq -er .version "modules/$id/module.json")
+          test "$GITHUB_REF_NAME" = "$id@$version"
+          ./build.sh "$id"
+          echo "module=$id" >> "$GITHUB_OUTPUT"
       - name: Publish the signed module and refresh GitHub Pages
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         working-directory: .build/kroma
         env:
           GH_TOKEN: ${{ github.token }}
           KROMA_SIGNING_KEY: ${{ secrets.KROMA_SIGNING_KEY }}
+          MODULE: ${{ steps.build.outputs.module }}
         run: |
-          bun run kroma publish --repo "$GITHUB_REPOSITORY" --from "$GITHUB_WORKSPACE/dist"
+          bun run kroma publish --repo "$GITHUB_REPOSITORY" --from "$GITHUB_WORKSPACE/dist/$MODULE"
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

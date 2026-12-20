@@ -4,8 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 root=$PWD
 revision=$(cat kroma-version)
-checkout=${KROMA_CHECKOUT:-$root/.build/kroma}
-module=modules/tv.kroma.tamilmv
+checkout=$root/.build/kroma
+modules=(modules/*/module.json)
+if [[ $# -gt 0 ]]; then
+    [[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9.-]+$ ]] || exit 2
+    modules=("modules/$1/module.json")
+fi
+[[ -f ${modules[0]} ]] || { echo 'No matching module' >&2; exit 1; }
 
 if [[ ! -e "$checkout/.git" ]]; then
     git init -q "$checkout"
@@ -15,19 +20,24 @@ if ! git -C "$checkout" cat-file -e "$revision^{commit}" 2>/dev/null; then
 fi
 git -C "$checkout" checkout --quiet --detach "$revision"
 cd "$checkout"
-if [[ -e "$module" ]]; then
-    echo "Expected a clean Kroma checkout without $module" >&2
-    exit 1
-fi
-mkdir "$module"
-trap 'rm -rf "$module"' EXIT
-cp -R "$root"/{module.json,icon.svg,locales,migrations,points} "$module/"
-mkdir "$module/server"
-cp -R "$root"/server/{Cargo.toml,Cargo.lock,src} "$module/server/"
 bun install --frozen-lockfile --ignore-scripts --silent
 rustup target add wasm32-wasip2
-cargo test --locked --manifest-path "$module/server/Cargo.toml" --target-dir target/tamilmv
-bun run kroma check "$module"
-bun run kroma build "$module"
-mkdir -p "$root/dist"
-cp dist/modules/tv.kroma.tamilmv.kmod* "$root/dist/"
+
+build_module() (
+    module=${1%/module.json}
+    id=${module##*/}
+    [[ $id =~ ^[a-z0-9][a-z0-9.-]+$ ]] || exit 2
+    bun -e 'if (JSON.parse(await Bun.file(process.argv[1]).text()).id !== process.argv[2]) process.exit(1)' "$root/$1" "$id"
+    mkdir "$module"
+    trap 'rm -rf "$module"' EXIT
+    rsync -a --exclude target --exclude node_modules --exclude .git "$root/$module/" "$module/"
+    cargo test --locked --manifest-path "$module/server/Cargo.toml" --target-dir "target/tests/$id"
+    bun run kroma check "$module"
+    bun run kroma build "$module"
+    mkdir -p "$root/dist/$id"
+    cp "dist/modules/$id.kmod"* "$root/dist/$id/"
+)
+
+for manifest in "${modules[@]}"; do
+    build_module "$manifest"
+done
