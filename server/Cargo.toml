@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "kroma-module-tamilmv"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.100"
+license = "AGPL-3.0-or-later"
+
+[dependencies]
+kroma = { path = "../../../server/crates/kroma", features = ["storage"] }
+kroma-scene = { version = "0.1.0", path = "../../tv.kroma.scene/server" }
+scraper = "0.29"
+serde_json = "1"
+tracing = "0.1"
+
+[dev-dependencies]
+kroma = { path = "../../../server/crates/kroma", features = ["testing"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+rusqlite = { version = "0.40", features = ["bundled"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+kroma-sqlite-guest = { path = "../../../server/crates/kroma-sqlite-guest" }
+
+[profile.dev]
+debug = false

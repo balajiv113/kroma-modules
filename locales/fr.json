@@ -1,0 +1,6 @@
+{
+  "nav.tamilmv": "TamilMV",
+  "page.title": "TamilMV",
+  "jobs.tamilmv.refresh.name": "Actualiser les sorties TamilMV",
+  "jobs.tamilmv.refresh.description": "Lit les dernières sorties TamilMV, les associe à TMDB et les garde pour la recherche."
+}

@@ -1,0 +1,7 @@
+/server/target/
+/dist/
+/.build/
+.DS_Store
+.env*
+*.pem
+*.kmod

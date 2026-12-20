@@ -1,0 +1,40 @@
+{
+  "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
+  "schemaVersion": 3,
+  "id": "tv.kroma.tamilmv",
+  "name": "TamilMV",
+  "version": "0.1.1",
+  "description": "TamilMV indexer: keeps the newest TamilMV releases matched to TMDB and answers searches from them",
+  "engines": {
+    "server": ">=0.1.39"
+  },
+  "contributes": [
+    {
+      "point": "tv.kroma.indexer/engine",
+      "version": 1,
+      "id": "tamilmv",
+      "label": "TamilMV",
+      "fields": [
+        {
+          "key": "url",
+          "label": "field.url",
+          "type": "string",
+          "placeholder": "https://www.1tamilmv.de"
+        }
+      ]
+    }
+  ],
+  "storage": {},
+  "permissions": {
+    "net": {
+      "connect": [
+        {
+          "purpose": "tamilmv",
+          "to": [
+            "public"
+          ]
+        }
+      ]
+    }
+  }
+}

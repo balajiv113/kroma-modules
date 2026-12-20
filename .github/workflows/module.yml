@@ -1,0 +1,46 @@
+name: TamilMV
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      pages: write
+    concurrency:
+      group: tamilmv-${{ startsWith(github.ref, 'refs/tags/') && 'publish' || github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.4
+      - name: Check release version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(jq -er .version module.json)
+          test "$GITHUB_REF_NAME" = "v$version"
+          test "$(jq -er .id module.json)" = tv.kroma.tamilmv
+      - name: Test, validate and package
+        run: ./build.sh
+      - name: Publish the signed module and refresh GitHub Pages
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        working-directory: .build/kroma
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KROMA_SIGNING_KEY: ${{ secrets.KROMA_SIGNING_KEY }}
+        run: |
+          bun run kroma publish --repo "$GITHUB_REPOSITORY" --from "$GITHUB_WORKSPACE/dist"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
