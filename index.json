@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tv.kroma.tamilmv",
+    "name": "Tamil Indexer",
+    "description": "Finds Tamil films and series by matching new releases to TMDB.",
+    "tags": [
+      "engine"
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPlRhbWlsIEluZGV4ZXI8L3RpdGxlPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjNEEwMEUwIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIyLjg4IDEyMi44OCkgc2NhbGUoMTEuMDkzKSIgY29sb3I9IiNGRkZGRkYiPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTEyIDNsOCA0LjV2OUwxMiAyMWwtOC00LjV2LTlMMTIgM3ptMCA5bDgtNC41TTEyIDEydjltMC05TDQgNy41Ii8+PC9nPjwvc3ZnPgo=",
+    "version": "0.1.1",
+    "schemaVersion": 3,
+    "engines": {
+      "server": ">=0.1.39"
+    },
+    "contributes": [
+      {
+        "point": "tv.kroma.indexer/engine",
+        "version": 1,
+        "id": "tamilmv",
+        "label": "Tamil Indexer",
+        "fields": [
+          {
+            "key": "url",
+            "label": "field.url",
+            "type": "string",
+            "placeholder": "https://www.1tamilmv.de"
+          }
+        ]
+      }
+    ],
+    "permissions": {
+      "net": {
+        "connect": [
+          {
+            "purpose": "tamilmv",
+            "to": [
+              "public"
+            ]
+          }
+        ]
+      }
+    },
+    "storage": {},
+    "artifacts": [
+      {
+        "url": "https://github.com/balajiv113/kroma-modules/releases/download/tv.kroma.tamilmv@0.1.1/tv.kroma.tamilmv.kmod",
+        "size": 715184,
+        "integrity": "sha256-hWY4PRwEaqKzoPhAHd2v43A5Fxg5aE+PHPZTEJV2D5A=",
+        "contentHash": "sha256-VoQSgONktvxBVwGg2Q3/vxgABQ/3WilfEo8cKrdvON8=",
+        "signature": {
+          "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
+          "value": "YJBs/GXZ54D9T6ncui+VwMD2wLD8q3Dq8c86ymu3ZGj3oIIWx40CxMMSGHIRwVbdWh4g3pdFAPQtOhUWbOQaCQ=="
+        }
+      }
+    ]
+  }
+]

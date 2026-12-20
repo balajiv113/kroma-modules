@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "definer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "core"
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:\\.[a-z0-9-]+)+$"
+        }
+      ]
+    },
+    "points": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The major: the same number as the manifests."
+          },
+          "revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "+1 for each additive change within the major."
+          },
+          "answers": {
+            "type": "string",
+            "enum": [
+              "one",
+              "named",
+              "every"
+            ]
+          },
+          "doc": {
+            "type": "string",
+            "minLength": 1
+          },
+          "methods": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "ask": {
+                  "description": "Left out when the consumer sends no ask: it sends {}.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "answer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A type expression: a primitive, a type name, T?, [T] or {T}."
+                },
+                "envelope": {
+                  "description": "result ({\"Ok\": T} or {\"Err\": text}) unless stated.",
+                  "type": "string",
+                  "enum": [
+                    "result",
+                    "bare",
+                    "bytes"
+                  ]
+                },
+                "optional": {
+                  "type": "boolean"
+                },
+                "limits": {
+                  "type": "object",
+                  "properties": {
+                    "askBytes": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "seconds": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "doc": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ask": {
+                        "$ref": "#/$defs/__schema0"
+                      },
+                      "answer": {
+                        "$ref": "#/$defs/__schema1"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "answer"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "revision",
+          "answers",
+          "methods"
+        ]
+      }
+    },
+    "slots": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "panel"
+            ],
+            "description": "What the slot takes: panel, a component."
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The major: +1 for each breaking change."
+          },
+          "revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "+1 for each additive change within the major."
+          },
+          "props": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "description": "The struct type of this file the slot hands each component."
+          },
+          "doc": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "version",
+          "revision",
+          "props"
+        ]
+      }
+    },
+    "types": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fields": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "A type expression: a primitive, a type name, T?, [T] or {T}."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "A type expression: a primitive, a type name, T?, [T] or {T}."
+                        },
+                        "doc": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "aliases": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "omit": {
+                          "description": "Leave the key out when it is null (none) or empty (empty) instead of writing it.",
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "empty"
+                          ]
+                        },
+                        "deprecated": {
+                          "type": "boolean"
+                        },
+                        "secret": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "minLength": 1
+              },
+              "enum": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "other": {
+                "type": "string",
+                "description": "The value an unknown string reads as."
+              }
+            },
+            "required": [
+              "enum",
+              "other"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "minLength": 1
+              },
+              "union": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "A type expression: a primitive, a type name, T?, [T] or {T}."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "A type expression: a primitive, a type name, T?, [T] or {T}."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "A type expression: a primitive, a type name, T?, [T] or {T}."
+                                  },
+                                  "doc": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "aliases": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "omit": {
+                                    "description": "Leave the key out when it is null (none) or empty (empty) instead of writing it.",
+                                    "type": "string",
+                                    "enum": [
+                                      "none",
+                                      "empty"
+                                    ]
+                                  },
+                                  "deprecated": {
+                                    "type": "boolean"
+                                  },
+                                  "secret": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "fields"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "tag": {
+                "description": "The key that names the variant. Without it the union is externally tagged.",
+                "type": "string",
+                "minLength": 1
+              },
+              "other": {
+                "description": "The unit variant an unknown tag reads as.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "union"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "definer",
+    "points",
+    "types"
+  ],
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      ]
+    },
+    "__schema1": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema1"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema1"
+          }
+        }
+      ]
+    }
+  },
+  "$id": "https://modules.kroma.tv/schemas/1/points.json"
+}

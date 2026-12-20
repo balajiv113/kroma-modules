@@ -1,0 +1,982 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tagline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "translations": {
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tagline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "author": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "homepage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "keywords": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tags": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "icon": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "apiVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "latest": {
+      "type": "string"
+    },
+    "distTags": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "versions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "engines": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "library": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "dependencies": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optionalDependencies": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definesPoints": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "methods": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contributes": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "point"
+                  ],
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema1"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consumes": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "optional": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "point"
+                  ],
+                  "additionalProperties": {
+                    "$ref": "#/$defs/__schema2"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "net": {
+                    "type": "object",
+                    "properties": {
+                      "connect": {
+                        "description": "Outbound connections, one entry per purpose.",
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "purpose": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                              "description": "Why the connection is made, e.g. \"peers\" or \"metadata\". The journal and the rules name it. It covers a call made for itself or a dotted child of it: \"metadata\" covers \"metadata.discover\", never \"metadatax\"."
+                            },
+                            "to": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "description": "\"public\" for any internet host, \"lan\" for the local network, a host, \"*.example.org\" for a domain and its subdomains, or \"setting:<key>\" for the hosts an operator configured in that setting."
+                              }
+                            },
+                            "ports": {
+                              "description": "Allowed ports. Absent means any port.",
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 65535
+                              }
+                            },
+                            "proto": {
+                              "description": "Allowed protocols. Absent means TCP.",
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "tcp",
+                                  "udp"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "purpose",
+                            "to"
+                          ]
+                        }
+                      },
+                      "listen": {
+                        "description": "Sockets the gateway listens on for this module. The module never binds a host interface itself.",
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "purpose": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                              "description": "Why the connection is made, e.g. \"peers\" or \"metadata\". The journal and the rules name it. It covers a call made for itself or a dotted child of it: \"metadata\" covers \"metadata.discover\", never \"metadatax\"."
+                            },
+                            "proto": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "tcp",
+                                  "udp"
+                                ]
+                              }
+                            },
+                            "port": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 65535
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^setting:[A-Za-z0-9._]+$"
+                                }
+                              ],
+                              "description": "A port, or \"setting:<key>\" naming the setting that holds it."
+                            },
+                            "count": {
+                              "description": "How many ports from `port` on the entry holds, for a program that runs one listener per instance. 1 when absent.",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 16
+                            }
+                          },
+                          "required": [
+                            "purpose",
+                            "port"
+                          ]
+                        }
+                      },
+                      "discovery": {
+                        "description": "What this module may ask of the local network through the host, without a socket: publishing over mDNS, searching over SSDP.",
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "mdns",
+                                "ssdp"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "host": {
+                        "description": "The programs this module starts use this machine's network directly: a network provider's own tunnel, a download engine's peers. Marked as extended access at install.",
+                        "type": "boolean"
+                      },
+                      "throughTelevision": {
+                        "description": "A signed-in television makes HTTPS requests on its own network for this module, to a private address of that home, such as the lights bridge of a house the server is not in.",
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "fs": {
+                    "type": "object",
+                    "properties": {
+                      "read": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "module",
+                            "media",
+                            "downloads",
+                            "temp"
+                          ],
+                          "description": "A named place, never a raw path: the module's own data, the library (read-only), the download folder, scratch space."
+                        }
+                      },
+                      "write": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "module",
+                            "media",
+                            "downloads",
+                            "temp"
+                          ],
+                          "description": "A named place, never a raw path: the module's own data, the library (read-only), the download folder, scratch space."
+                        }
+                      }
+                    }
+                  },
+                  "run": {
+                    "description": "Programs this module may start, by bare name: a helper it pins, or one on the server PATH. Only a module the official registry shipped may start any, and what it starts runs outside the component.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(?!\\.{1,2}$)[^/]+$"
+                    }
+                  },
+                  "media": {
+                    "description": "The server's own media tools this module may have run on files it holds, under the server's ffmpeg budget: \"decode\" turns an audio track into raw PCM.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "decode"
+                      ]
+                    }
+                  },
+                  "env": {
+                    "description": "Environment variables beyond the allowlist. The server's own variables are never passed.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z_][A-Z0-9_]*$"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storage": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "core": {
+                    "description": "The slice of the shared core database this module may reach. Enforced per connection by SQLite's authorizer at prepare time, so it cannot be worked around by building the SQL as a string. Absent means none of it.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "read": {
+                            "description": "Tables and columns this module may SELECT, as \"table\" or \"table.column\". A column named in a WHERE is reached as much as one that is projected.",
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)?$"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "write": {
+                            "description": "Tables this module may INSERT / UPDATE / DELETE. A write grant is not a read grant, and a foreign key drags its other table in: writing a child reads the parent, and a cascading delete writes the child.",
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)?$"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "adopt": {
+                    "description": "Tables this module used to keep in the core database and now owns. The core moves each one - schema, indexes and rows - into the module's own file before the module is spawned, then drops the core copy, so it happens exactly once.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_]\\w*$"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "read": {
+                    "description": "Core settings keys this module reads through the host callback. A key this list omits is refused, and so is one the server keeps to itself.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)*$"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "write": {
+                    "description": "Core settings keys this module writes. A read declaration is not a write declaration, a patch naming a key this list omits is refused whole, and an update that adds a key here waits for the operator.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)*$"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "helpers": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "assets": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z]+-[a-z0-9_]+$"
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "member": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "sha256"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "assets"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ui": {
+            "description": "The places in the app this version fills, by slot name, as its manifest declares them, so an install screen can name them before anything is downloaded. A value this build cannot read is left out.",
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^(?:[a-z0-9]+(?:\\.[a-z0-9-]+)+\\/)?[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$",
+                  "description": "A slot: a core one by its bare name, such as requests.detail, or one a module opens as <its id>/<name>."
+                },
+                "additionalProperties": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "description": "What this entry is called among the module's own, in kebab-case, such as search. Unique within the module, and kept from one version to the next."
+                      },
+                      "label": {
+                        "description": "An action's menu label, as a key in this module's locales/<code>.json, such as actions.findSubtitles.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "icon": {
+                        "description": "An action's icon, by its name in the kit.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "when": {
+                        "description": "The titles an action is offered on, by kind. Absent, it is offered on every kind.",
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "anyOf": [
+                                  {
+                                    "minItems": 1,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "movie",
+                                        "show",
+                                        "episode"
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "requires": {
+                        "description": "The permission a viewer needs to see and run an action, such as settings.manage. Absent, every viewer may.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "call": {
+                        "description": "The module's own route an action runs, as a path from its root, such as /actions/find-subtitles. The core POSTs the title to it.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "integrity": {
+                  "type": "string",
+                  "pattern": "^sha256-[A-Za-z0-9+/]{43}=$"
+                },
+                "contentHash": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^sha256-[A-Za-z0-9+/]{43}=$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "signature": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "publicKey": {
+                          "type": "string",
+                          "pattern": "^ed25519-[A-Za-z0-9+/]{43}=$"
+                        },
+                        "value": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9+/]{86}==$"
+                        }
+                      },
+                      "required": [
+                        "publicKey",
+                        "value"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "url",
+                "size",
+                "integrity"
+              ]
+            }
+          }
+        },
+        "required": [
+          "artifacts"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "apiVersion",
+    "latest",
+    "distTags",
+    "versions"
+  ],
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      ]
+    },
+    "__schema1": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema1"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema1"
+          }
+        }
+      ]
+    },
+    "__schema2": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema2"
+          }
+        }
+      ]
+    }
+  },
+  "$id": "https://modules.kroma.tv/schemas/1/module.json"
+}

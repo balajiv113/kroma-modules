@@ -1,0 +1,1153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The schema this manifest is written against, so an editor can offer completion and inline docs. Ignored everywhere else.",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "description": "The manifest schema this module is built against. A server that speaks a different one refuses the bundle rather than reading it on a best-effort basis, because the fields that moved between versions parse as absent, not as errors.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "description": "Reverse-DNS identifier, e.g. tv.kroma.torrents. The runtime join key."
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name, shown in the Store and the admin."
+    },
+    "version": {
+      "type": "string",
+      "description": "The module's own semver version. Bump it whenever the bundle changes: CI content-hashes each bundle and refuses a run whose bytes moved while this stood still."
+    },
+    "description": {
+      "description": "One line, shown on the Store card.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "engines": {
+      "description": "What this module needs from its host, by engine name. \"server\" is a semver range, e.g. \">=0.1.4\", and a bare version means \"at least that\". \"host\" is the module interface the component imports, and \"core\" the oldest core database schema its storage.core grant runs on; kroma build records both, never the author. An engine the host cannot check is refused, not ignored.",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "library": {
+      "description": "A library module: its .kmod ships no native binary (its code is co-linked into the processes that need it), so the supervisor registers it but spawns no process.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "dependencies": {
+      "description": "Hard dependencies as a map of module id to semver range; a bare \"*\" means any version. Enforced on the backend.",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "optionalDependencies": {
+      "description": "Soft dependencies, same shape: version-checked and ordered first when present, but not required.",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "definesPoints": {
+      "description": "Points this module INVENTS, for other modules to plug into. `name` is local; the full name is `<this module's id>/<name>`, so ownership reads off the name and two authors cannot collide.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "methods": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": {
+              "$ref": "#/$defs/__schema0"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contributes": {
+      "description": "Points this module answers, its own included. One declaration where there used to be three: `provides` described a capability for the admin picker and `ports` described the RPC name resolution matched on, and an engine advertised the same fact under both.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "point": {
+                "type": "string"
+              },
+              "version": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "point"
+            ],
+            "additionalProperties": {
+              "$ref": "#/$defs/__schema1"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "consumes": {
+      "description": "Points this module CALLS. Unlike a module id in `dependencies`, this says \"something has to answer this\", which is what a store can resolve without naming a peer.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "point": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "optional": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "point"
+            ],
+            "additionalProperties": {
+              "$ref": "#/$defs/__schema2"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "config": {
+      "description": "Settings the admin adjusts on the module's page, drawn by the host from these fields. The server keeps each value under <module id>/<key>, and the module reads its own with the defaults applied.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "description": "The name the module reads the value under, and part of where the server keeps it: <module id>/<key>."
+              },
+              "label": {
+                "type": "string",
+                "description": "A key in the module's locales/ for the field's name."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "bool",
+                  "number",
+                  "select"
+                ]
+              },
+              "default": {
+                "description": "The value before the admin saves one, written as a string whatever the type (\"10\", \"true\"), so a server that predates settings still reads the manifest.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "options": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "placeholder": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "secret": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "required": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "min": {
+                "description": "The smallest number the setting takes.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "max": {
+                "description": "The largest number the setting takes.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "help": {
+                "description": "A key in the module's locales/ for one line drawn under the field.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "type"
+            ]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "storage": {
+      "description": "This module's databases, and the capability itself: without a storage object the module gets no database and its binary does not link SQLite. Its presence alone grants it its own database, which the host keeps in <data>/databases/<id>/, where its migrations run and which it owns outright.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "core": {
+              "description": "The slice of the shared core database this module may reach. Enforced per connection by SQLite's authorizer at prepare time, so it cannot be worked around by building the SQL as a string. Absent means none of it.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "read": {
+                      "description": "Tables and columns this module may SELECT, as \"table\" or \"table.column\". A column named in a WHERE is reached as much as one that is projected.",
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)?$"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "write": {
+                      "description": "Tables this module may INSERT / UPDATE / DELETE. A write grant is not a read grant, and a foreign key drags its other table in: writing a child reads the parent, and a cascading delete writes the child.",
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)?$"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "adopt": {
+              "description": "Tables this module used to keep in the core database and now owns. The core moves each one - schema, indexes and rows - into the module's own file before the module is spawned, then drops the core copy, so it happens exactly once.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_]\\w*$"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "permissions": {
+      "description": "What this module may do: network connections and listeners, filesystem roots, binaries it starts, environment variables. What it does not declare is denied. See docs/module-security.md.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "net": {
+              "type": "object",
+              "properties": {
+                "connect": {
+                  "description": "Outbound connections, one entry per purpose.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "purpose": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                        "description": "Why the connection is made, e.g. \"peers\" or \"metadata\". The journal and the rules name it. It covers a call made for itself or a dotted child of it: \"metadata\" covers \"metadata.discover\", never \"metadatax\"."
+                      },
+                      "to": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "description": "\"public\" for any internet host, \"lan\" for the local network, a host, \"*.example.org\" for a domain and its subdomains, or \"setting:<key>\" for the hosts an operator configured in that setting."
+                        }
+                      },
+                      "ports": {
+                        "description": "Allowed ports. Absent means any port.",
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 65535
+                        }
+                      },
+                      "proto": {
+                        "description": "Allowed protocols. Absent means TCP.",
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "tcp",
+                            "udp"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "to"
+                    ]
+                  }
+                },
+                "listen": {
+                  "description": "Sockets the gateway listens on for this module. The module never binds a host interface itself.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "purpose": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                        "description": "Why the connection is made, e.g. \"peers\" or \"metadata\". The journal and the rules name it. It covers a call made for itself or a dotted child of it: \"metadata\" covers \"metadata.discover\", never \"metadatax\"."
+                      },
+                      "proto": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "tcp",
+                            "udp"
+                          ]
+                        }
+                      },
+                      "port": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 65535
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^setting:[A-Za-z0-9._]+$"
+                          }
+                        ],
+                        "description": "A port, or \"setting:<key>\" naming the setting that holds it."
+                      },
+                      "count": {
+                        "description": "How many ports from `port` on the entry holds, for a program that runs one listener per instance. 1 when absent.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 16
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "port"
+                    ]
+                  }
+                },
+                "discovery": {
+                  "description": "What this module may ask of the local network through the host, without a socket: publishing over mDNS, searching over SSDP.",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "mdns",
+                          "ssdp"
+                        ]
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "host": {
+                  "description": "The programs this module starts use this machine's network directly: a network provider's own tunnel, a download engine's peers. Marked as extended access at install.",
+                  "type": "boolean"
+                },
+                "throughTelevision": {
+                  "description": "A signed-in television makes HTTPS requests on its own network for this module, to a private address of that home, such as the lights bridge of a house the server is not in.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "fs": {
+              "type": "object",
+              "properties": {
+                "read": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "module",
+                      "media",
+                      "downloads",
+                      "temp"
+                    ],
+                    "description": "A named place, never a raw path: the module's own data, the library (read-only), the download folder, scratch space."
+                  }
+                },
+                "write": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "module",
+                      "media",
+                      "downloads",
+                      "temp"
+                    ],
+                    "description": "A named place, never a raw path: the module's own data, the library (read-only), the download folder, scratch space."
+                  }
+                }
+              }
+            },
+            "run": {
+              "description": "Programs this module may start, by bare name: a helper it pins, or one on the server PATH. Only a module the official registry shipped may start any, and what it starts runs outside the component.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?!\\.{1,2}$)[^/]+$"
+              }
+            },
+            "media": {
+              "description": "The server's own media tools this module may have run on files it holds, under the server's ffmpeg budget: \"decode\" turns an audio track into raw PCM.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "decode"
+                ]
+              }
+            },
+            "env": {
+              "description": "Environment variables beyond the allowlist. The server's own variables are never passed.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z_][A-Z0-9_]*$"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notifications": {
+      "description": "The kinds of notification this module sends, each with its wording in this module's locales/<code>.json. The server renders them in each reader's language and refuses a type a module did not declare. Absent for a module that sends none, or that still sends its own words.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:\\.[a-z0-9-]+)+\\/[a-z0-9][a-z0-9._-]*$",
+                "description": "The type, in this module's own namespace: `<module id>/<name>`, e.g. tv.kroma.torrents/download.completed. It is what a reader mutes in their settings."
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "requests",
+                  "media",
+                  "reports",
+                  "downloads",
+                  "system"
+                ],
+                "description": "The preference category it is listed under. A reader's category switch moves it while they have not chosen for the type."
+              },
+              "push": {
+                "description": "Whether it reaches a device before its reader has chosen for it. Defaults to true.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "titleKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The title's key in this module's locales/<code>.json."
+              },
+              "bodyKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The body's key in this module's locales/<code>.json."
+              },
+              "labelKey": {
+                "description": "What a reader's settings call the type. Defaults to the title, which suits a title with no {param} in it.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "category",
+              "titleKey",
+              "bodyKey"
+            ]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "settings": {
+      "description": "The core settings keys this module reads and writes. A manifest with no settings object reaches no setting, the same as an empty one.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "read": {
+              "description": "Core settings keys this module reads through the host callback. A key this list omits is refused, and so is one the server keeps to itself.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)*$"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "write": {
+              "description": "Core settings keys this module writes. A read declaration is not a write declaration, a patch naming a key this list omits is refused whole, and an update that adds a key here waits for the operator.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)*$"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "feRemote": {
+      "description": "Frontend Module Federation remote (runtime-loaded modules). The entry URL is derived by the server as /modules/<id>/remoteEntry.js.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "module": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "module"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "author": {
+      "description": "Who published it, shown on the Store page.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "homepage": {
+      "description": "Where to read more about it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license": {
+      "description": "SPDX identifier, e.g. AGPL-3.0-or-later.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "keywords": {
+      "description": "Free-form search terms, matched by the Store's search.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tags": {
+      "description": "Words a store filters by. Defaults to the local half of each point this module answers, so it rarely needs writing by hand.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tagline": {
+      "description": "One sentence, in English, that says what this module does for a household. The guided setup offers the module by it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "translations": {
+      "description": "The name, description and tagline in each other language the module speaks, by language tag such as fr or pt-BR. A word left out, and a language not listed, read in English.",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tagline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dataDirs": {
+      "description": "Directories under the server's data directory that hold this module's own state. The server opens them only to a module the official registry shipped; any other keeps its state in its own directory.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "helpers": {
+      "description": "Upstream programs the host fetches, verifies and starts for this module, by the name permissions.run declares them under. Each has one pinned build per platform, keyed <os>-<arch> as Rust names them, such as linux-x86_64.",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "assets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z]+-[a-z0-9_]+$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "member": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "sha256"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "assets"
+            ]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "component": {
+      "description": "What this module needs from the host beyond the default: instances answering at once (each has its own memory, so more than one fits only a module whose state lives in its database), the memory one may grow to, and the seconds of its own time one call may spend.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "instances": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "memoryMib": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cpuSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ui": {
+      "description": "The places in the app this module fills, by slot name, so the server and the Store know them without loading the module's page. A panel slot takes the component defineModule gives it under the same name; an action slot takes menu entries the core draws and runs by calling the module's own route. Needs a server floor of 0.1.40.",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^(?:[a-z0-9]+(?:\\.[a-z0-9-]+)+\\/)?[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$",
+            "description": "A slot: a core one by its bare name, such as requests.detail, or one a module opens as <its id>/<name>."
+          },
+          "additionalProperties": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "description": "What this entry is called among the module's own, in kebab-case, such as search. Unique within the module, and kept from one version to the next."
+                },
+                "label": {
+                  "description": "An action's menu label, as a key in this module's locales/<code>.json, such as actions.findSubtitles.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "icon": {
+                  "description": "An action's icon, by its name in the kit.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "when": {
+                  "description": "The titles an action is offered on, by kind. Absent, it is offered on every kind.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "anyOf": [
+                            {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "show",
+                                  "episode"
+                                ]
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "requires": {
+                  "description": "The permission a viewer needs to see and run an action, such as settings.manage. Absent, every viewer may.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "call": {
+                  "description": "The module's own route an action runs, as a path from its root, such as /actions/find-subtitles. The core POSTs the title to it.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "version"
+  ],
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      ]
+    },
+    "__schema1": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema1"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema1"
+          }
+        }
+      ]
+    },
+    "__schema2": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema2"
+          }
+        }
+      ]
+    }
+  },
+  "$id": "https://modules.kroma.tv/schemas/3/manifest.json"
+}
