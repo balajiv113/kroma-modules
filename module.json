@@ -2,9 +2,9 @@
   "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
   "schemaVersion": 3,
   "id": "tv.kroma.tamilmv",
-  "name": "TamilMV",
+  "name": "Tamil Indexer",
   "version": "0.1.1",
-  "description": "TamilMV indexer: keeps the newest TamilMV releases matched to TMDB and answers searches from them",
+  "description": "Finds Tamil films and series by matching new releases to TMDB.",
   "engines": {
     "server": ">=0.1.39"
   },
@@ -13,7 +13,7 @@
       "point": "tv.kroma.indexer/engine",
       "version": 1,
       "id": "tamilmv",
-      "label": "TamilMV",
+      "label": "Tamil Indexer",
       "fields": [
         {
           "key": "url",

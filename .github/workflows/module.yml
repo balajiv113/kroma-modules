@@ -1,4 +1,4 @@
-name: TamilMV
+name: Tamil Indexer
 
 on:
   pull_request:
@@ -18,7 +18,7 @@ jobs:
       contents: write
       pages: write
     concurrency:
-      group: tamilmv-${{ startsWith(github.ref, 'refs/tags/') && 'publish' || github.ref }}
+      group: indexer-${{ startsWith(github.ref, 'refs/tags/') && 'publish' || github.ref }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
