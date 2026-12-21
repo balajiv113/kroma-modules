@@ -1,7 +1,114 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-20T18:47:34.410Z",
+  "generatedAt": "2026-12-21T06:47:19.074Z",
   "modules": [
+    {
+      "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
+      "schemaVersion": 3,
+      "id": "io.balajiv113.cleanup",
+      "name": "Library Cleanup",
+      "version": "0.1.0",
+      "description": "Unfollows and deletes imported episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
+      "engines": {
+        "server": ">=0.1.39"
+      },
+      "config": [
+        {
+          "key": "enabled",
+          "label": "config.enabled",
+          "type": "bool",
+          "default": "false",
+          "help": "config.warning"
+        },
+        {
+          "key": "viewers",
+          "label": "config.viewers",
+          "type": "string",
+          "help": "config.viewersHelp"
+        },
+        {
+          "key": "days",
+          "label": "config.days",
+          "type": "number",
+          "default": "7",
+          "min": 1,
+          "max": 365
+        },
+        {
+          "key": "keep",
+          "label": "config.keep",
+          "type": "string",
+          "help": "config.keepHelp"
+        }
+      ],
+      "storage": {
+        "core": {
+          "read": [
+            "users.id",
+            "users.username",
+            "watched",
+            "progress",
+            "items.id",
+            "items.kind",
+            "items.library",
+            "items.show_id",
+            "items.season",
+            "items.episode",
+            "items.episode_end",
+            "items.absent_since",
+            "files.item_id",
+            "files.abs_path",
+            "files.size",
+            "files.mtime",
+            "metadata_core.subject_id",
+            "metadata_core.subject_kind",
+            "metadata_core.tmdb_id",
+            "monitored.kind",
+            "monitored.tmdb_id",
+            "monitored.known_episodes",
+            "wanted",
+            "requests.id",
+            "requests.status",
+            "downloads.tmdb_id",
+            "downloads.imported_at",
+            "downloads.imported_paths",
+            "downloads.status",
+            "downloads.kind"
+          ],
+          "write": [
+            "wanted"
+          ]
+        }
+      },
+      "permissions": {
+        "fs": {
+          "read": [
+            "media"
+          ],
+          "write": [
+            "media"
+          ]
+        }
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzU5NTUiLz48cGF0aCBkPSJNMTMgMTZoMzh2MjZIMTN6bTExIDM1aDE2TTIyIDI4bDcgNyAxMy0xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
+      "artifacts": [
+        {
+          "file": "io.balajiv113.cleanup.kmod",
+          "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.0/io.balajiv113.cleanup.kmod",
+          "size": 523484,
+          "sha256": "b358d21f9d9222e18f7c0590786dc16bc3af417cc6b8757634c98dc83abd1c10",
+          "contentHash": "d38dc99b7acd77785163107428b1882f2023f6c41f324664e1c5a40dcece17d8",
+          "signature": {
+            "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
+            "value": "CcFDaEO30sB3uuuFqcjTRafo9WmIuhpPX3eLxpBFqgsV2UOnIdc1XlsZWgh26M2aVA6NavK0UxTcNgr3UAacAw=="
+          }
+        }
+      ],
+      "file": "io.balajiv113.cleanup.kmod",
+      "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.0/io.balajiv113.cleanup.kmod",
+      "size": 523484,
+      "sha256": "b358d21f9d9222e18f7c0590786dc16bc3af417cc6b8757634c98dc83abd1c10"
+    },
     {
       "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
       "schemaVersion": 3,
@@ -44,7 +151,6 @@
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPlRhbWlsIEluZGV4ZXI8L3RpdGxlPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjNEEwMEUwIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIyLjg4IDEyMi44OCkgc2NhbGUoMTEuMDkzKSIgY29sb3I9IiNGRkZGRkYiPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTEyIDNsOCA0LjV2OUwxMiAyMWwtOC00LjV2LTlMMTIgM3ptMCA5bDgtNC41TTEyIDEydjltMC05TDQgNy41Ii8+PC9nPjwvc3ZnPgo=",
       "artifacts": [
         {
-          "file": "tv.kroma.tamilmv.kmod",
           "url": "https://github.com/balajiv113/kroma-modules/releases/download/tv.kroma.tamilmv@0.1.1/tv.kroma.tamilmv.kmod",
           "size": 715184,
           "sha256": "8566383d1c046aa2b3a0f8401dddafe37039171839684f8f1cf6531095760f90",
@@ -52,7 +158,8 @@
           "signature": {
             "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
             "value": "YJBs/GXZ54D9T6ncui+VwMD2wLD8q3Dq8c86ymu3ZGj3oIIWx40CxMMSGHIRwVbdWh4g3pdFAPQtOhUWbOQaCQ=="
-          }
+          },
+          "file": "tv.kroma.tamilmv.kmod"
         }
       ],
       "file": "tv.kroma.tamilmv.kmod",

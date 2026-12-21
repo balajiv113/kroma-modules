@@ -1,0 +1,80 @@
+{
+  "apiVersion": 1,
+  "id": "io.balajiv113.cleanup",
+  "name": "Library Cleanup",
+  "description": "Unfollows and deletes imported episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
+  "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzU5NTUiLz48cGF0aCBkPSJNMTMgMTZoMzh2MjZIMTN6bTExIDM1aDE2TTIyIDI4bDcgNyAxMy0xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
+  "latest": "0.1.0",
+  "distTags": {
+    "latest": "0.1.0"
+  },
+  "versions": {
+    "0.1.0": {
+      "schemaVersion": 3,
+      "engines": {
+        "server": ">=0.1.39"
+      },
+      "permissions": {
+        "fs": {
+          "read": [
+            "media"
+          ],
+          "write": [
+            "media"
+          ]
+        }
+      },
+      "storage": {
+        "core": {
+          "read": [
+            "users.id",
+            "users.username",
+            "watched",
+            "progress",
+            "items.id",
+            "items.kind",
+            "items.library",
+            "items.show_id",
+            "items.season",
+            "items.episode",
+            "items.episode_end",
+            "items.absent_since",
+            "files.item_id",
+            "files.abs_path",
+            "files.size",
+            "files.mtime",
+            "metadata_core.subject_id",
+            "metadata_core.subject_kind",
+            "metadata_core.tmdb_id",
+            "monitored.kind",
+            "monitored.tmdb_id",
+            "monitored.known_episodes",
+            "wanted",
+            "requests.id",
+            "requests.status",
+            "downloads.tmdb_id",
+            "downloads.imported_at",
+            "downloads.imported_paths",
+            "downloads.status",
+            "downloads.kind"
+          ],
+          "write": [
+            "wanted"
+          ]
+        }
+      },
+      "artifacts": [
+        {
+          "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.0/io.balajiv113.cleanup.kmod",
+          "size": 523484,
+          "integrity": "sha256-s1jSH52SIuGPfAWQeG3Ba8OvQXzGuHV2NMmNyDq9HBA=",
+          "contentHash": "sha256-043Jm3rNd3hRYxB0KLGILyAj9sQfMkZk4cWkDc7OF9g=",
+          "signature": {
+            "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
+            "value": "CcFDaEO30sB3uuuFqcjTRafo9WmIuhpPX3eLxpBFqgsV2UOnIdc1XlsZWgh26M2aVA6NavK0UxTcNgr3UAacAw=="
+          }
+        }
+      ]
+    }
+  }
+}

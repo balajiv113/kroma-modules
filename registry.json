@@ -3,6 +3,7 @@
   "name": "balajiv113/kroma-modules",
   "url": "https://balajiv113.github.io/kroma-modules",
   "modules": [
+    "io.balajiv113.cleanup",
     "tv.kroma.tamilmv"
   ]
 }
