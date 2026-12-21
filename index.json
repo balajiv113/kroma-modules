@@ -2,9 +2,9 @@
   {
     "id": "io.balajiv113.cleanup",
     "name": "Library Cleanup",
-    "description": "Unfollows and deletes imported episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
+    "description": "Unfollows and deletes monitored library episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzU5NTUiLz48cGF0aCBkPSJNMTMgMTZoMzh2MjZIMTN6bTExIDM1aDE2TTIyIDI4bDcgNyAxMy0xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "schemaVersion": 3,
     "engines": {
       "server": ">=0.1.39"
@@ -37,6 +37,7 @@
           "items.episode",
           "items.episode_end",
           "items.absent_since",
+          "items.added_at",
           "files.item_id",
           "files.abs_path",
           "files.size",
@@ -49,12 +50,7 @@
           "monitored.known_episodes",
           "wanted",
           "requests.id",
-          "requests.status",
-          "downloads.tmdb_id",
-          "downloads.imported_at",
-          "downloads.imported_paths",
-          "downloads.status",
-          "downloads.kind"
+          "requests.status"
         ],
         "write": [
           "wanted"
@@ -63,13 +59,13 @@
     },
     "artifacts": [
       {
-        "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.2/io.balajiv113.cleanup.kmod",
-        "size": 531205,
-        "integrity": "sha256-D4HFBXj16kugS4/+ks8rH2SJwc8ipkCU98JBHwFjdqw=",
-        "contentHash": "sha256-GFfX9KzDv3TvhAadVKYvYWabPMyhKBvrDI0jOmpgYqc=",
+        "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.3/io.balajiv113.cleanup.kmod",
+        "size": 529471,
+        "integrity": "sha256-iMgwrXCXa4jBGUGx/Eqh4UrKWDvj2sWgl2DsB88duhc=",
+        "contentHash": "sha256-cLKdBMObXfzNr8Pyx6k0A1S+hzcvWUO6kT+bwCjyUTE=",
         "signature": {
           "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
-          "value": "hw3Drk8V3QhSn8wFVCxCRvA7ChTIXjDGLOXtIc6qOyDQdLPW/T8IEjX53IdsAv+ALBIQFGwTgvTxfD+kL37kDw=="
+          "value": "T96m1oinZbkS9X+QyrR2Ptt3wLICNUNfLNlg4PTQNpMGoVTmTMM9gS3/CLd7EuKg71hm3MjC0fgr9ZrfQAjFBQ=="
         }
       }
     ]
