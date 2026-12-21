@@ -1,13 +1,13 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-21T07:05:25.105Z",
+  "generatedAt": "2026-12-21T07:16:09.639Z",
   "modules": [
     {
       "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
       "schemaVersion": 3,
       "id": "io.balajiv113.cleanup",
       "name": "Library Cleanup",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Unfollows and deletes imported episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
       "engines": {
         "server": ">=0.1.39"
@@ -109,24 +109,27 @@
           ]
         }
       },
+      "feRemote": {
+        "module": "./remoteEntry.js"
+      },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzU5NTUiLz48cGF0aCBkPSJNMTMgMTZoMzh2MjZIMTN6bTExIDM1aDE2TTIyIDI4bDcgNyAxMy0xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
       "artifacts": [
         {
           "file": "io.balajiv113.cleanup.kmod",
-          "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.1/io.balajiv113.cleanup.kmod",
-          "size": 531139,
-          "sha256": "9245bca29142807c0f4f4fec74d60b1ff0a127b69cb27b254d09257ba6d1e95f",
-          "contentHash": "270847d24c9fa68b09e970d6fbde0f0a81fb2b22aabf332e524421eb76650772",
+          "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.2/io.balajiv113.cleanup.kmod",
+          "size": 531205,
+          "sha256": "0f81c50578f5ea4ba04b8ffe92cf2b1f6489c1cf22a64094f7c2411f016376ac",
+          "contentHash": "1857d7f4acc3bf74ef84069d54a62f61669b3ccca1281beb0c8d233a6a6062a7",
           "signature": {
             "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
-            "value": "+80WPaYG1H42IYldVZWLpkKHkaSXxQRHLPMbs0h5HVbjpOFBZb2AelN45beIIFe0smHE01lj0g0nvLTlQlQXBQ=="
+            "value": "hw3Drk8V3QhSn8wFVCxCRvA7ChTIXjDGLOXtIc6qOyDQdLPW/T8IEjX53IdsAv+ALBIQFGwTgvTxfD+kL37kDw=="
           }
         }
       ],
       "file": "io.balajiv113.cleanup.kmod",
-      "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.1/io.balajiv113.cleanup.kmod",
-      "size": 531139,
-      "sha256": "9245bca29142807c0f4f4fec74d60b1ff0a127b69cb27b254d09257ba6d1e95f"
+      "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.2/io.balajiv113.cleanup.kmod",
+      "size": 531205,
+      "sha256": "0f81c50578f5ea4ba04b8ffe92cf2b1f6489c1cf22a64094f7c2411f016376ac"
     },
     {
       "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
