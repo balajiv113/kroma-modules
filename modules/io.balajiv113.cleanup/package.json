@@ -1,7 +1,7 @@
 {
   "name": "@balajiv113/library-cleanup",
   "private": true,
-  "version": "0.1.3",
+  "version": "0.1.4",
   "type": "module",
   "dependencies": {
     "@kromatv/module-sdk": "workspace:*",

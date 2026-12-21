@@ -45,7 +45,7 @@ impl Library {
         Self { db, store, dir }
     }
 
-    fn clean(&mut self) {
+    fn clean(&mut self) -> super::Summary {
         let settings = super::Settings {
             enabled: true,
             viewers: "a,b".into(),
@@ -62,7 +62,7 @@ impl Library {
             &settings,
             1_800_000_000_000,
         )
-        .unwrap();
+        .unwrap()
     }
 
     fn exists(&self) -> bool {
@@ -89,8 +89,9 @@ fn cleanup_without_downloads_unfollows_only_the_watched_episode_and_preserves_wa
     fs::write(&sub, "sub").unwrap();
     fs::write(&other, "other").unwrap();
 
-    lib.clean();
+    let summary = lib.clean();
 
+    assert_eq!((summary.removed, summary.bytes), (1, 5));
     assert!(!lib.exists());
     assert!(!sub.exists());
     assert!(other.exists());
@@ -146,7 +147,7 @@ fn newest_episodes_and_the_rolling_limit_survive_manual_runs() {
     let limited = run(&config, now);
     let later = run(&config, now + 86_400_000);
 
-    assert_eq!((kept, limited, later), (0, 0, 1));
+    assert_eq!((kept.removed, limited.removed, later.removed), (0, 0, 1));
 }
 
 #[test]
@@ -169,9 +170,83 @@ fn disabled_cleanup_exclusions_and_unknown_users_protect_the_episode() {
     settings.viewers = "a,unknown".into();
     let invalid = super::clean(&mut lib.db, &lib.store, &roots, &settings, now);
 
-    assert_eq!((disabled, kept), (0, 0));
+    assert_eq!((disabled.removed, kept.removed), (0, 0));
     assert!(invalid.is_err());
     assert!(lib.exists());
+}
+
+#[test]
+fn a_mixed_run_counts_unwatched_episodes_without_hiding_a_deletion() {
+    let mut lib = Library::new();
+    lib.db
+        .execute_batch(
+            "INSERT INTO items VALUES
+        ('j','episode','shows','s',1,3,NULL,NULL,'2025-12-20'),
+        ('k','episode','shows','s',1,4,NULL,NULL,'2025-12-20')",
+        )
+        .unwrap();
+
+    let summary = lib.clean();
+
+    assert_eq!(summary.skipped.get("not watched"), Some(&2));
+    assert_eq!(summary.removed, 1);
+    assert!(!lib.exists());
+}
+
+#[test]
+fn a_zero_deletion_run_accounts_for_each_blocked_episode_once() {
+    for (change, reason) in [
+        ("DELETE FROM watched", "not watched"),
+        (
+            "DELETE FROM watched WHERE user_id='a'",
+            "waiting for viewers",
+        ),
+        (
+            "UPDATE watched SET watched_at=datetime(1799999999,'unixepoch') WHERE user_id='a'",
+            "retention not elapsed",
+        ),
+        (
+            "INSERT INTO progress VALUES ('i','a','2027-01-01')",
+            "recent or unfinished playback",
+        ),
+        ("DELETE FROM wanted", "episode not monitored"),
+        (
+            "UPDATE monitored SET known_episodes='bad'",
+            "invalid season metadata",
+        ),
+        ("UPDATE wanted SET status='wanted'", "monitoring: wanted"),
+        (
+            "UPDATE monitored SET known_episodes='{}'",
+            "unknown season coverage",
+        ),
+        (
+            "UPDATE items SET added_at='2026-01-02'",
+            "watch predates library entry",
+        ),
+        ("UPDATE files SET size=6", "file size changed"),
+        (
+            "UPDATE items SET library='other'",
+            "outside configured show folders",
+        ),
+        (
+            "INSERT INTO files VALUES ('i','other',1,1)",
+            "multiple files",
+        ),
+    ] {
+        let mut lib = Library::new();
+        lib.db.execute_batch(change).unwrap();
+
+        let summary = lib.clean();
+
+        assert_eq!(
+            summary.skipped.get(reason),
+            Some(&1),
+            "{change}: {:?}",
+            summary.skipped
+        );
+        assert_eq!(summary.skipped.len(), 1);
+        assert!(lib.exists());
+    }
 }
 
 #[test]

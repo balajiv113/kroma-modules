@@ -12,3 +12,9 @@ Only monitored, numbered episodes marked available with a single video qualify. 
 The module removes the episode's individual monitoring row, deletes its video and matching text subtitles, then requests a library scan. It skips movies, specials, multi-episode files and ambiguous copies. It never opens the download folder. Use the official **Delete after import** setting for torrent data. Other hard links and filesystem snapshots can retain disk space.
 
 After the scan, use **Download again** in the cleanup history to follow that episode again and trigger an automatic search. Keep the show monitored and automatic acquisition enabled. A new download needs an available release. The history stores metadata, not a backup of the file. The page shows the latest 500 entries.
+
+## When nothing was deleted
+
+Look for `Library Cleanup:` in the module log after the next scheduled run. The task logs its retention settings, viewer count, available show folders and remaining allowance. Each present episode counts once under the first rule that blocked it. For example, `skipped=12 reason=monitoring: wanted` means Kroma still considers those 12 episodes missing. `checked=0` means the task didn't examine any episodes. Check the preceding lines for a disabled task or a full 24-hour allowance.
+
+Deletion lines identify the show by TMDB ID and give the season and episode. `video_bytes` counts the size of deleted videos, not the space the filesystem actually reclaimed. The logs omit viewer IDs and file paths.

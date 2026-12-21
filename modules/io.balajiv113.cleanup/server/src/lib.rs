@@ -1,19 +1,20 @@
 #[cfg(target_family = "wasm")]
 extern crate kroma_sqlite_guest as rusqlite;
 
-use kroma::anyhow::{ensure, Result};
+use kroma::anyhow::{ensure, Context, Result};
 use kroma::host::HostCtx as _;
 use kroma::prelude::{routes, Ctx, Jobs, Module, Routes};
 use kroma::primitives::now_ms;
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use std::path::PathBuf;
 
 mod history;
 mod media;
+mod scan;
+use scan::{candidates, Summary};
 
 type Roots = Vec<(String, PathBuf)>;
 const SCHEMA: kroma::db::Migrations = kroma::migrations!();
-const CANDIDATES: &str = include_str!("candidates.sql");
 pub struct Cleanup;
 
 impl Module for Cleanup {
@@ -65,30 +66,43 @@ async fn shows(ctx: Ctx) -> kroma::Result<Vec<Show>> {
 
 async fn run(ctx: Ctx) -> kroma::Result {
     kroma::blocking(move || {
-        let settings: Settings = kroma::host::config::read()?;
-        if !settings.enabled {
-            return Ok(());
+        kroma::tracing::info!("Library Cleanup: starting episode cleanup");
+        if let Err(error) = run_task(&ctx) {
+            kroma::tracing::error!("Library Cleanup: failed: {error:#}");
+            return Err(error.into());
         }
-        let roots = ctx
-            .library_folders()
-            .into_iter()
-            .filter(|l| l.kind == "shows")
-            .flat_map(|l| {
-                l.folders
-                    .into_iter()
-                    .map(move |f| (l.id.clone(), PathBuf::from(f)))
-            })
-            .collect();
-        let mut db = ctx.db().get()?;
-        let store = ctx.store().get()?;
-        let result = clean(&mut db, &store, &roots, &settings, now_ms());
-        if !matches!(result, Ok(0)) {
-            ctx.trigger_job("library.scan", "cleanup");
-        }
-        result?;
         Ok(())
     })
     .await
+}
+
+fn run_task(ctx: &Ctx) -> Result<()> {
+    let settings: Settings = kroma::host::config::read().context("reading cleanup settings")?;
+    if !settings.enabled {
+        kroma::tracing::info!("Library Cleanup: disabled, deleted=0");
+        return Ok(());
+    }
+    let roots: Roots = ctx
+        .library_folders()
+        .into_iter()
+        .filter(|l| l.kind == "shows")
+        .flat_map(|l| {
+            l.folders
+                .into_iter()
+                .map(move |f| (l.id.clone(), PathBuf::from(f)))
+        })
+        .collect();
+    if roots.is_empty() {
+        kroma::tracing::warn!("Library Cleanup: no show folders visible to this module");
+    }
+    let mut db = ctx.db().get().context("opening library database")?;
+    let store = ctx.store().get().context("opening cleanup history")?;
+    let result = clean(&mut db, &store, &roots, &settings, now_ms());
+    if !matches!(&result, Ok(summary) if summary.removed == 0) {
+        ctx.trigger_job("library.scan", "cleanup");
+    }
+    result?.log();
+    Ok(())
 }
 
 #[derive(serde::Deserialize)]
@@ -143,7 +157,8 @@ impl Settings {
         ids.dedup();
         ensure!(!ids.contains(&""), "Select viewers first");
         for id in &ids {
-            db.query_row("SELECT id FROM users WHERE id=?1", [*id], |_| Ok(()))?;
+            db.query_row("SELECT id FROM users WHERE id=?1", [*id], |_| Ok(()))
+                .context("checking selected viewer: account missing or inaccessible")?;
         }
         Ok((format!(",{},", ids.join(",")), i64::try_from(ids.len())?))
     }
@@ -155,9 +170,9 @@ fn clean(
     roots: &Roots,
     settings: &Settings,
     now: i64,
-) -> Result<usize> {
+) -> Result<Summary> {
     if !settings.enabled {
-        return Ok(0);
+        return Ok(Summary::default());
     }
     let (ids, count) = settings.selected(db)?;
     let keep: Vec<i64> = settings
@@ -166,7 +181,8 @@ fn clean(
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(str::parse)
-        .collect::<std::result::Result<_, _>>()?;
+        .collect::<std::result::Result<_, _>>()
+        .context("reading protected show IDs")?;
     let rules = Rules {
         ids,
         count,
@@ -179,39 +195,19 @@ fn clean(
         |row| row.get(0),
     )?;
     let remaining = usize::try_from((settings.limit - used).max(0))?;
+    kroma::tracing::info!("Library Cleanup: viewers={count} retention_days={} keep_newest={} protected_shows={} show_folders={} daily_limit={} used={used} remaining={remaining}",settings.days,settings.latest,keep.len(),roots.len(),settings.limit);
     if remaining == 0 {
-        return Ok(0);
+        kroma::tracing::info!("Library Cleanup: rolling 24-hour deletion limit reached");
+        return Ok(Summary::default());
     }
-    let mut removed = 0;
-    for e in candidates(db, &rules, None)? {
-        if keep.contains(&e.show) || !media::matches(&e, roots) {
-            continue;
-        }
-        let tx = db.transaction()?;
-        let Some(current) = candidates(&tx, &rules, Some(&e.item))?.into_iter().next() else {
-            continue;
-        };
-        if current != e || !history::ready(store, &e)? {
-            continue;
-        }
-        let log = store.unchecked_transaction()?;
-        let record = history::save(&log, &e, now)?;
-        let changed = tx.execute(
-            "DELETE FROM wanted WHERE id=?1 AND status='available'",
-            [&e.wanted],
-        )?;
-        ensure!(changed == 1, "Episode monitoring changed");
-        media::remove(&e, roots)?;
-        tx.commit()?;
-        log.execute("UPDATE history SET state='removed' WHERE id=?1", [record])?;
-        log.commit()?;
-        media::remove_subtitles(std::path::Path::new(&e.path));
-        removed += 1;
-        if removed == remaining {
-            break;
-        }
+    Pass {
+        db,
+        store,
+        roots,
+        rules,
+        now,
     }
-    Ok(removed)
+    .process(&keep, remaining)
 }
 
 struct Rules {
@@ -221,30 +217,70 @@ struct Rules {
     latest: i64,
 }
 
-fn candidates(db: &Connection, rules: &Rules, item: Option<&str>) -> Result<Vec<Episode>> {
-    let mut stmt = db.prepare(CANDIDATES)?;
-    let rows = stmt.query_map(
-        params![rules.ids, rules.count, rules.cutoff, item, rules.latest],
-        |r| {
-            Ok(Episode {
-                item: r.get(0)?,
-                wanted: r.get(1)?,
-                show: r.get(2)?,
-                title: r.get(3)?,
-                season: r.get(4)?,
-                episode: r.get(5)?,
-                air: r.get(6)?,
-                imdb: r.get(7)?,
-                year: r.get(8)?,
-                library: r.get(9)?,
-                path: r.get(10)?,
-                bytes: r.get(11)?,
-                modified: r.get(12)?,
-                watched: r.get(13)?,
-            })
-        },
-    )?;
-    Ok(rows.collect::<rusqlite::Result<_>>()?)
+struct Pass<'a> {
+    db: &'a mut Connection,
+    store: &'a Connection,
+    roots: &'a Roots,
+    rules: Rules,
+    now: i64,
+}
+
+impl Pass<'_> {
+    fn process(&mut self, keep: &[i64], remaining: usize) -> Result<Summary> {
+        let (episodes, mut summary) =
+            candidates(self.db, &self.rules, None).context("checking library eligibility")?;
+        for e in episodes {
+            if summary.removed == remaining {
+                summary.skip("rolling deletion limit");
+                continue;
+            }
+            if keep.contains(&e.show) {
+                summary.skip("protected show");
+                continue;
+            }
+            if let Err(reason) = media::check(&e, self.roots) {
+                summary.skip(reason);
+                continue;
+            }
+            match self.remove(&e) {
+                Ok(Some(reason)) => summary.skip(reason),
+                Ok(None) => summary.deleted(&e),
+                Err(error) => {
+                    summary.log();
+                    return Err(
+                        error.context(format!("show={} S{:02}E{:02}", e.show, e.season, e.episode))
+                    );
+                }
+            }
+        }
+        Ok(summary)
+    }
+
+    fn remove(&mut self, e: &Episode) -> Result<Option<&'static str>> {
+        let tx = self.db.transaction()?;
+        let (current, _) = candidates(&tx, &self.rules, Some(&e.item))?;
+        if current.first() != Some(e) {
+            return Ok(Some("eligibility changed during cleanup"));
+        }
+        if !history::ready(self.store, e)? {
+            return Ok(Some("needs a fresh watch after cleanup"));
+        }
+        let log = self.store.unchecked_transaction()?;
+        let record = history::save(&log, e, self.now)?;
+        let changed = tx
+            .execute(
+                "DELETE FROM wanted WHERE id=?1 AND status='available'",
+                [&e.wanted],
+            )
+            .context("unfollowing episode")?;
+        ensure!(changed == 1, "Episode monitoring changed");
+        media::remove(e, self.roots).context("removing video file")?;
+        tx.commit()?;
+        log.execute("UPDATE history SET state='removed' WHERE id=?1", [record])?;
+        log.commit()?;
+        media::remove_subtitles(std::path::Path::new(&e.path));
+        Ok(None)
+    }
 }
 
 #[cfg(test)]
