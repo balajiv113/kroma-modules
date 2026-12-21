@@ -1,10 +1,11 @@
 # Library Cleanup
 
-The daily task is off by default. When enabled, it permanently deletes up to 50 eligible episodes per run. It keeps the show monitored and leaves watch history intact.
+The daily task is off by default. When enabled, it permanently deletes eligible episodes. It keeps the show monitored and leaves watch history intact.
 
-1. Open **Admin → Maintenance → Library Cleanup**. Copy the IDs of the viewers who must finish each episode.
-2. Under **Admin → Modules → Library Cleanup**, enter those IDs separated by commas. Set the retention period (seven days by default) and any TMDB show IDs to keep.
-3. Enable deletion when ready. The scheduled task runs at `0 3 * * *` on Kroma's scheduler. Running it manually also deletes eligible files.
+1. In **Admin → Maintenance → Library Cleanup**, select everyone who must finish each episode. You can select just yourself.
+2. Choose how long to keep watched episodes (seven days by default), how many of the newest episodes to protect per show (two by default, zero to disable), and the maximum deletions in a rolling 24 hours (50 by default). Manual runs count toward the same limit.
+3. Search your library by title or year and choose **Keep** to protect an entire show. The picker lists shows matched to TMDB. Existing viewer and show selections carry over from 0.1.0.
+4. Enable deletion when ready and choose **Save cleanup settings**. To change the default 03:00 schedule, choose an hour and minute and select **Save daily schedule**. This replaces any custom schedule. A paused job must be resumed in **Admin → Tasks**.
 
 Only monitored, numbered episodes with a single video and a matching completed import record qualify. All selected viewers need a watched timestamp after the latest recorded import. A newer resume point, recent progress, an open request, another active download for the show, or an unexpected size or modification time prevents deletion. The task uses saved progress, not a live stream lock.
 

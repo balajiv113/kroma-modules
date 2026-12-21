@@ -15,6 +15,10 @@ JOIN monitored m ON m.tmdb_id=c.tmdb_id AND m.kind='show'
 JOIN wanted w ON w.tmdb_id=c.tmdb_id AND w.kind='episode' AND w.season=i.season AND w.episode=i.episode
 WHERE i.kind='episode' AND i.absent_since IS NULL AND i.episode>0 AND i.season>0
   AND COALESCE(i.episode_end,i.episode)=i.episode
+  AND (?5=0 OR (SELECT COUNT(DISTINCT printf('%d:%d',newer.season,newer.episode))
+    FROM items newer WHERE newer.show_id=i.show_id AND newer.kind='episode'
+    AND newer.absent_since IS NULL AND newer.season>0 AND newer.episode>0
+    AND (newer.season,newer.episode)>(i.season,i.episode))>=?5)
   AND f.size>0 AND f.mtime>0 AND w.status='available' AND date(w.air_date) IS NOT NULL
   AND json_extract(m.known_episodes, '$."' || i.season || '"')>=i.episode
   AND (w.request_id IS NULL OR w.request_id IN (SELECT id FROM requests WHERE status IN ('available','failed','denied')))

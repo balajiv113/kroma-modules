@@ -56,6 +56,8 @@ impl Library {
             viewers: "a,b".into(),
             days: 7,
             keep: String::new(),
+            latest: 0,
+            ..Default::default()
         };
         let roots = vec![("shows".into(), self.dir.clone())];
         super::clean(
@@ -121,6 +123,27 @@ fn a_new_copy_needs_fresh_watches_and_restore_only_queues_once() {
 }
 
 #[test]
+fn newest_episodes_and_the_rolling_limit_survive_manual_runs() {
+    let mut lib = Library::new();
+    let roots = vec![("shows".into(), lib.dir.clone())];
+    let mut config: serde_json::Value =
+        serde_json::json!({"enabled":true,"viewers":"a,b","days":7,"latest":1,"limit":1});
+    let now = 1_800_000_000_000;
+    let mut run = |config: &serde_json::Value, clock| {
+        let settings = serde_json::from_value(config.clone()).unwrap();
+        super::clean(&mut lib.db, &lib.store, &roots, &settings, clock).unwrap()
+    };
+
+    let kept = run(&config, now);
+    config["latest"] = 0.into();
+    lib.store.execute("INSERT INTO history(item,wanted_id,tmdb_id,title,season,episode,air_date,removed_at,state) VALUES ('old','old',9,'Show',1,1,'2025-01-01',?1,'requested')",[now-1000]).unwrap();
+    let limited = run(&config, now);
+    let later = run(&config, now + 86_400_000);
+
+    assert_eq!((kept, limited, later), (0, 0, 1));
+}
+
+#[test]
 fn disabled_cleanup_exclusions_and_unknown_users_protect_the_episode() {
     let mut lib = Library::new();
     let roots = vec![("shows".into(), lib.dir.clone())];
@@ -128,6 +151,7 @@ fn disabled_cleanup_exclusions_and_unknown_users_protect_the_episode() {
     let mut settings = super::Settings {
         days: 7,
         viewers: "a,b".into(),
+        latest: 0,
         ..Default::default()
     };
 
