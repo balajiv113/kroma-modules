@@ -32,6 +32,7 @@ build_module() (
     trap 'rm -rf "$module"' EXIT
     rsync -a --exclude target --exclude node_modules --exclude .git "$root/$module/" "$module/"
     if [[ -d "$module/ui" ]]; then
+        bun -e 'if (JSON.parse(await Bun.file(process.argv[1]).text()).feRemote?.module !== "./remoteEntry.js") throw Error(`${process.argv[1]} must declare feRemote.module for Kroma to load the UI`)' "$module/module.json"
         bun run gen:types
         mkdir -p "$module/node_modules/@types"
         ln -s "$checkout/packages/module-sdk/node_modules/@types/react" "$module/node_modules/@types/react"
