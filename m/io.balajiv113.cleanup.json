@@ -2,11 +2,11 @@
   "apiVersion": 1,
   "id": "io.balajiv113.cleanup",
   "name": "Library Cleanup",
-  "description": "Deletes watched episodes and optionally movies after everyone you select has finished them. Keeps a history for requesting another copy.",
+  "description": "Deletes watched episodes, and optionally movies, after everyone you select has finished them. Configure it on the Library Cleanup page.",
   "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzU5NTUiLz48cGF0aCBkPSJNMTMgMTZoMzh2MjZIMTN6bTExIDM1aDE2TTIyIDI4bDcgNyAxMy0xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
-  "latest": "0.1.6",
+  "latest": "0.1.7",
   "distTags": {
-    "latest": "0.1.6"
+    "latest": "0.1.7"
   },
   "versions": {
     "0.1.0": {
@@ -478,6 +478,74 @@
           "signature": {
             "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
             "value": "bwi0Dae1vtvlh15iBZXpLe/NznN3ZDJhjL57dWoenlZIQmgrev05SHLnCuISrP6T4YygwCnmRm1/Is1r9p+QDA=="
+          }
+        }
+      ]
+    },
+    "0.1.7": {
+      "schemaVersion": 3,
+      "engines": {
+        "server": ">=0.1.39"
+      },
+      "permissions": {
+        "fs": {
+          "read": [
+            "media"
+          ],
+          "write": [
+            "media"
+          ]
+        }
+      },
+      "storage": {
+        "core": {
+          "read": [
+            "users.id",
+            "users.username",
+            "watched",
+            "progress",
+            "items.id",
+            "items.kind",
+            "items.library",
+            "items.show_id",
+            "items.season",
+            "items.episode",
+            "items.episode_end",
+            "items.absent_since",
+            "items.added_at",
+            "files.item_id",
+            "files.abs_path",
+            "files.size",
+            "files.mtime",
+            "metadata_core.subject_id",
+            "metadata_core.subject_kind",
+            "metadata_core.tmdb_id",
+            "monitored.kind",
+            "monitored.tmdb_id",
+            "monitored.known_episodes",
+            "wanted",
+            "requests.id",
+            "requests.status",
+            "shows.id",
+            "shows.title",
+            "shows.year",
+            "monitored.title",
+            "monitored.year"
+          ],
+          "write": [
+            "wanted"
+          ]
+        }
+      },
+      "artifacts": [
+        {
+          "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.7/io.balajiv113.cleanup.kmod",
+          "size": 542470,
+          "integrity": "sha256-VVy2fQVHTsULeW+8e03FE+7v384OxkAvVwpHTP0eaxg=",
+          "contentHash": "sha256-RD7uItsa4X3VzSm9T3e8CqblAAPHtKEOIVsOfNUR3D4=",
+          "signature": {
+            "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
+            "value": "gN6+ycGLk5t0kFA7VQcjTScsM/FAbNdWnN/zZ/UXbCDnyt5TcR7ta33X8x5x1klfxCO5d3R0UbOeX2eIePg9CQ=="
           }
         }
       ]
