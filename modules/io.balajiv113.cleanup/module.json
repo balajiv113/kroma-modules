@@ -3,7 +3,7 @@
   "schemaVersion": 3,
   "id": "io.balajiv113.cleanup",
   "name": "Library Cleanup",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "feRemote": { "module": "./remoteEntry.js" },
   "description": "Unfollows and deletes monitored library episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
   "engines": { "server": ">=0.1.39" },

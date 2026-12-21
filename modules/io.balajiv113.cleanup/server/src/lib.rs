@@ -82,19 +82,7 @@ fn run_task(ctx: &Ctx) -> Result<()> {
         kroma::tracing::info!("Library Cleanup: disabled, deleted=0");
         return Ok(());
     }
-    let roots: Roots = ctx
-        .library_folders()
-        .into_iter()
-        .filter(|l| l.kind == "shows")
-        .flat_map(|l| {
-            l.folders
-                .into_iter()
-                .map(move |f| (l.id.clone(), PathBuf::from(f)))
-        })
-        .collect();
-    if roots.is_empty() {
-        kroma::tracing::warn!("Library Cleanup: no show folders visible to this module");
-    }
+    let roots = media::episode_roots(ctx.library_folders());
     let mut db = ctx.db().get().context("opening library database")?;
     let store = ctx.store().get().context("opening cleanup history")?;
     let result = clean(&mut db, &store, &roots, &settings, now_ms());

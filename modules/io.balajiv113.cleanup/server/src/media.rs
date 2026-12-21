@@ -2,6 +2,28 @@ use super::{Episode, Roots};
 use kroma::anyhow::{ensure, Result};
 use std::{fs, path::Path, time::UNIX_EPOCH};
 
+pub(super) fn episode_roots(libraries: Vec<kroma::host::LibraryFolders>) -> Roots {
+    if libraries.is_empty() {
+        kroma::tracing::warn!("Library Cleanup: Kroma returned no library definitions; check library configuration and host access");
+        return Vec::new();
+    }
+    let count = |kind: &str| libraries.iter().filter(|l| l.kind == kind).count();
+    let (shows, mixed, auto, movies) = (count("shows"), count("mixed"), count(""), count("movies"));
+    let other = libraries.len() - shows - mixed - auto - movies;
+    kroma::tracing::info!("Library Cleanup: libraries shows={shows} mixed={mixed} auto={auto} movies={movies} other={other}");
+    let roots: Roots = libraries
+        .into_iter()
+        .filter(|l| matches!(l.kind.as_str(), "shows" | "mixed" | ""))
+        .flat_map(|l| l.folders.into_iter().map(move |f| (l.id.clone(), f.into())))
+        .collect();
+    if roots.is_empty() {
+        kroma::tracing::warn!(
+            "Library Cleanup: no folders configured for shows, mixed or automatic libraries"
+        );
+    }
+    roots
+}
+
 #[cfg(target_family = "wasm")]
 fn canonical(path: &Path) -> Option<std::path::PathBuf> {
     kroma::host::files::canonical(path.to_str()?).map(Into::into)
@@ -89,5 +111,36 @@ pub(super) fn remove_subtitles(video: &Path) {
         if let Err(error) = fs::remove_file(sub.path) {
             kroma::tracing::warn!(%error,"Could not remove subtitle");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kroma::host::LibraryFolders;
+
+    #[test]
+    fn episodes_in_mixed_and_auto_detected_libraries_keep_their_own_folders() {
+        let libraries = ["shows", "mixed", "", "movies", "unknown"]
+            .into_iter()
+            .enumerate()
+            .map(|(n, kind)| LibraryFolders {
+                id: n.to_string(),
+                kind: kind.into(),
+                name: String::new(),
+                folders: vec![format!("/media/{n}")],
+            })
+            .collect();
+
+        let roots = episode_roots(libraries);
+
+        assert_eq!(
+            roots,
+            vec![
+                ("0".into(), "/media/0".into()),
+                ("1".into(), "/media/1".into()),
+                ("2".into(), "/media/2".into())
+            ]
+        );
     }
 }
