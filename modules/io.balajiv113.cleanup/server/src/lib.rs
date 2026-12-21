@@ -21,7 +21,14 @@ pub struct Cleanup;
 
 impl Module for Cleanup {
     fn routes(&self) -> Routes {
-        routes![history::history, history::restore, viewers, shows, movies]
+        routes![
+            history::history,
+            history::restore,
+            viewers,
+            titles,
+            current_settings,
+            save_settings
+        ]
     }
     fn jobs(&self) -> Jobs {
         Jobs::new().cron("cleanup.episodes", "0 3 * * *", run)
@@ -50,31 +57,45 @@ async fn viewers(ctx: Ctx) -> kroma::Result<Vec<Viewer>> {
 #[kroma::dto]
 struct Title {
     id: i64,
+    kind: String,
     title: String,
     year: Option<i64>,
 }
 
-#[kroma::get("/shows", requires = "settings.manage")]
-async fn shows(ctx: Ctx) -> kroma::Result<Vec<Title>> {
+#[kroma::get("/titles", requires = "settings.manage")]
+async fn titles(ctx: Ctx) -> kroma::Result<Vec<Title>> {
     ctx.db()
         .all(
-            "SELECT c.tmdb_id AS id, MIN(s.title) AS title, MIN(s.year) AS year
-         FROM shows s JOIN metadata_core c ON c.subject_kind='show' AND c.subject_id=s.id
-         WHERE c.tmdb_id>0 GROUP BY c.tmdb_id ORDER BY title COLLATE NOCASE, year",
+            "SELECT c.tmdb_id AS id, 'show' AS kind, MIN(s.title) AS title, MIN(s.year) AS year
+             FROM shows s JOIN metadata_core c ON c.subject_kind='show' AND c.subject_id=s.id
+             WHERE c.tmdb_id>0 GROUP BY c.tmdb_id
+             UNION ALL
+             SELECT m.tmdb_id, 'movie', m.title, m.year FROM monitored m
+             WHERE m.kind='movie' AND m.tmdb_id>0
+             ORDER BY title COLLATE NOCASE, year",
             (),
         )
         .await
 }
 
-#[kroma::get("/movies", requires = "settings.manage")]
-async fn movies(ctx: Ctx) -> kroma::Result<Vec<Title>> {
-    ctx.db()
-        .all(
-            "SELECT m.tmdb_id AS id, m.title, m.year FROM monitored m WHERE m.kind='movie'
-         AND m.tmdb_id>0 ORDER BY m.title COLLATE NOCASE, m.year",
-            (),
-        )
-        .await
+#[kroma::get("/settings", requires = "settings.manage")]
+async fn current_settings(ctx: Ctx) -> kroma::Result<Settings> {
+    kroma::blocking(move || {
+        let store = ctx.store().get()?;
+        Ok(Settings::load(&store)?)
+    })
+    .await
+}
+
+#[kroma::put("/settings", requires = "settings.manage")]
+async fn save_settings(ctx: Ctx, body: Settings) -> kroma::Result<Settings> {
+    kroma::blocking(move || {
+        let store = ctx.store().get()?;
+        let db = ctx.db().get()?;
+        body.save(&db, &store)?;
+        Ok(body)
+    })
+    .await
 }
 
 async fn run(ctx: Ctx) -> kroma::Result {
@@ -90,14 +111,14 @@ async fn run(ctx: Ctx) -> kroma::Result {
 }
 
 fn run_task(ctx: &Ctx) -> Result<()> {
-    let settings: Settings = kroma::host::config::read().context("reading cleanup settings")?;
+    let store = ctx.store().get().context("opening cleanup history")?;
+    let settings = Settings::load(&store).context("reading cleanup settings")?;
     if !settings.enabled && !settings.movies {
         kroma::tracing::info!("Library Cleanup: disabled, deleted=0");
         return Ok(());
     }
     let roots = media::library_roots(ctx.library_folders());
     let mut db = ctx.db().get().context("opening library database")?;
-    let store = ctx.store().get().context("opening cleanup history")?;
     let result = clean(&mut db, &store, &roots, &settings, now_ms());
     if !matches!(&result, Ok(summary) if summary.removed == 0) {
         ctx.trigger_job("library.scan", "cleanup");

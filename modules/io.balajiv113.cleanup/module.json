@@ -3,24 +3,62 @@
   "schemaVersion": 3,
   "id": "io.balajiv113.cleanup",
   "name": "Library Cleanup",
-  "version": "0.1.6",
-  "feRemote": { "module": "./remoteEntry.js" },
-  "description": "Deletes watched episodes and optionally movies after everyone you select has finished them. Keeps a history for requesting another copy.",
-  "engines": { "server": ">=0.1.39" },
-  "config": [
-    { "key": "enabled", "type": "bool", "label": "config.enabled", "help": "config.warning", "default": "false" },
-    { "key": "movies", "type": "bool", "label": "config.movies", "help": "config.movieWarning", "default": "false" },
-    { "key": "movieDays", "type": "number", "label": "config.movieDays", "default": "30", "min": 1, "max": 365 },
-    { "key": "keepMovies", "type": "string", "label": "config.keepMovies", "help": "config.keepHelp" },
-    { "key": "viewers", "type": "string", "label": "config.viewers", "help": "config.viewersHelp" },
-    { "key": "days", "type": "number", "label": "config.days", "default": "7", "min": 1, "max": 365 },
-    { "key": "latest", "type": "number", "label": "config.latest", "default": "2", "min": 0, "max": 100 },
-    { "key": "limit", "type": "number", "label": "config.limit", "default": "50", "min": 1, "max": 500 },
-    { "key": "keep", "type": "string", "label": "config.keep", "help": "config.keepHelp" }
-  ],
-  "storage": { "core": {
-    "read": ["users.id", "users.username", "shows.id", "shows.title", "shows.year", "watched", "progress", "items.id", "items.kind", "items.library", "items.show_id", "items.season", "items.episode", "items.episode_end", "items.absent_since", "items.added_at", "files.item_id", "files.abs_path", "files.size", "files.mtime", "metadata_core.subject_id", "metadata_core.subject_kind", "metadata_core.tmdb_id", "monitored.kind", "monitored.tmdb_id", "monitored.title", "monitored.year", "monitored.known_episodes", "wanted", "requests.id", "requests.status"],
-    "write": ["wanted"]
-  } },
-  "permissions": { "fs": { "read": ["media"], "write": ["media"] } }
+  "version": "0.1.7",
+  "feRemote": {
+    "module": "./remoteEntry.js"
+  },
+  "description": "Deletes watched episodes, and optionally movies, after everyone you select has finished them. Configure it on the Library Cleanup page.",
+  "engines": {
+    "server": ">=0.1.39"
+  },
+  "storage": {
+    "core": {
+      "read": [
+        "users.id",
+        "users.username",
+        "watched",
+        "progress",
+        "items.id",
+        "items.kind",
+        "items.library",
+        "items.show_id",
+        "items.season",
+        "items.episode",
+        "items.episode_end",
+        "items.absent_since",
+        "items.added_at",
+        "files.item_id",
+        "files.abs_path",
+        "files.size",
+        "files.mtime",
+        "metadata_core.subject_id",
+        "metadata_core.subject_kind",
+        "metadata_core.tmdb_id",
+        "monitored.kind",
+        "monitored.tmdb_id",
+        "monitored.known_episodes",
+        "wanted",
+        "requests.id",
+        "requests.status",
+        "shows.id",
+        "shows.title",
+        "shows.year",
+        "monitored.title",
+        "monitored.year"
+      ],
+      "write": [
+        "wanted"
+      ]
+    }
+  },
+  "permissions": {
+    "fs": {
+      "read": [
+        "media"
+      ],
+      "write": [
+        "media"
+      ]
+    }
+  }
 }

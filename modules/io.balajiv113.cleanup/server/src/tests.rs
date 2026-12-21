@@ -3,6 +3,7 @@ use std::fs;
 
 mod library_kind;
 mod movies;
+mod saved_settings;
 
 struct Library {
     db: Connection,
@@ -29,6 +30,9 @@ impl Library {
         let store = Connection::open_in_memory().unwrap();
         store
             .execute_batch(include_str!("../../migrations/0001_history.sql"))
+            .unwrap();
+        store
+            .execute_batch(include_str!("../../migrations/0003_settings.sql"))
             .unwrap();
         store
             .execute_batch(include_str!("../../migrations/0002_movies.sql"))

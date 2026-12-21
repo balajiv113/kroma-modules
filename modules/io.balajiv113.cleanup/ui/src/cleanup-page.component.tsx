@@ -1,8 +1,8 @@
 import { useT } from "@kromatv/module-sdk";
 import { Box, Button, PageHeader, Row, Text } from "@kromatv/ui/kit";
 import { useHistory, useRestore } from "./api.gen";
-import { CleanupSettings } from "./cleanup-settings.component";
 import { CleanupSchedule } from "./cleanup-schedule.component";
+import { CleanupSettings } from "./cleanup-settings.component";
 
 export default function CleanupPage() {
   const t = useT();

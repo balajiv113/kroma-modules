@@ -41,8 +41,8 @@ fn movies_are_opt_in_and_use_their_own_protection_and_retention() {
     let mut lib = library();
 
     let episodes = run(&mut lib, json!({"enabled":true}));
-    let kept = run(&mut lib, json!({"movies":true,"keepMovies":"9"}));
-    let recent = run(&mut lib, json!({"movies":true,"movieDays":365}));
+    let kept = run(&mut lib, json!({"movies":true,"keep":"9"}));
+    let recent = run(&mut lib, json!({"movies":true,"days":365}));
 
     assert_eq!((episodes.removed, kept.removed, recent.removed), (1, 0, 0));
     assert!(lib.dir.join("Film.mkv").exists());
@@ -52,7 +52,7 @@ fn movies_are_opt_in_and_use_their_own_protection_and_retention() {
 fn movie_only_cleanup_and_restore_leave_the_same_numbered_show_alone() {
     let mut lib = library();
 
-    let summary = run(&mut lib, json!({"movies":true,"keep":"9"}));
+    let summary = run(&mut lib, json!({"movies":true}));
     lib.db
         .execute("UPDATE items SET absent_since=1 WHERE id='film'", [])
         .unwrap();

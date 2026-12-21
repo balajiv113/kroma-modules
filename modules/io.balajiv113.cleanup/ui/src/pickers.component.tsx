@@ -1,11 +1,11 @@
 import { useT } from "@kromatv/module-sdk";
 import { Box, Button, Checkbox, Field, Row, Text } from "@kromatv/ui/kit";
 import { useState } from "react";
-import { useMovies, useShows, useViewers, type Title } from "./api.gen";
+import { useTitles, useViewers } from "./api.gen";
 
-type Picker = Readonly<{ value: string; onChange: (value: string) => void }>;
+type Picked = Readonly<{ value: string; onChange: (value: string) => void }>;
 
-function selection({ value, onChange }: Picker) {
+function selection({ value, onChange }: Picked) {
   const ids = new Set(
     value
       .split(",")
@@ -23,98 +23,76 @@ function selection({ value, onChange }: Picker) {
   return { ids, toggle };
 }
 
-export function ViewerPicker(props: Picker) {
+export function ViewerPicker(props: Picked) {
   const t = useT();
   const viewers = useViewers();
   const { ids, toggle } = selection(props);
-  const missing = [...ids].filter(
-    (id) => !viewers.some((user) => user.id === id),
-  );
   return (
     <Box gap={10}>
       <Text>{t("cleanup.viewers")}</Text>
       {viewers.map(({ id, username }) => (
-        <Row key={id} align="center" gap={10}>
-          <Checkbox
-            checked={ids.has(id)}
-            label={username}
-            onCheckedChange={() => toggle(id)}
-          />
-          <Text>{username}</Text>
-        </Row>
-      ))}
-      {missing.map((id) => (
-        <Button
+        <Checkbox
           key={id}
-          variant="outline"
-          label={t("cleanup.removeViewer")}
-          onPress={() => toggle(id)}
+          checked={ids.has(id)}
+          label={username}
+          onCheckedChange={() => toggle(id)}
         />
       ))}
     </Box>
   );
 }
 
-export function ShowPicker(props: Picker) {
-  const shows = useShows();
-  return <TitlePicker {...props} titles={shows} category="show" />;
-}
-
-export function MoviePicker(props: Picker) {
-  const movies = useMovies();
-  return <TitlePicker {...props} titles={movies} category="movie" />;
-}
-
-function TitlePicker(
-  props: Picker &
-    Readonly<{ titles: readonly Title[]; category: "movie" | "show" }>,
-) {
+export function TitlePicker(props: Picked) {
   const t = useT();
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(10);
-  const movie = props.category === "movie";
-  const placeholder = movie ? t("cleanup.searchMovies") : t("cleanup.search");
+  const titles = useTitles();
   const { ids, toggle } = selection(props);
-  const names = new Map(
-    props.titles.map((show) => [
-      String(show.id),
-      show.year ? `${show.title} (${show.year})` : show.title,
-    ]),
+  const label = (title: (typeof titles)[number]) => {
+    const kind =
+      title.kind === "movie" ? t("cleanup.film") : t("cleanup.series");
+    const year = title.year ? ` (${title.year})` : "";
+    return `${title.title}${year} · ${kind}`;
+  };
+  const named = new Map(
+    titles.map((title) => [String(title.id), label(title)]),
   );
   const query = search.trim().toLocaleLowerCase();
-  const found = [...names].filter(
-    ([id, name]) => !ids.has(id) && name.toLocaleLowerCase().includes(query),
+  const found = titles.filter(
+    (title) =>
+      !ids.has(String(title.id)) &&
+      label(title).toLocaleLowerCase().includes(query),
   );
   return (
     <Box gap={10}>
-      <Text>{movie ? t("config.keepMovies") : t("config.keep")}</Text>
+      <Text>{t("config.keep")}</Text>
       {[...ids].map((id) => (
-        <ShowRow
+        <TitleRow
           key={id}
-          title={names.get(id) ?? t("cleanup.unavailable")}
+          title={named.get(id) ?? t("cleanup.unavailable")}
           action={t("cleanup.remove")}
           onPress={() => toggle(id)}
         />
       ))}
       <Field.Root
-        label={placeholder}
+        label={t("cleanup.search")}
         value={search}
-        onValueChange={(value) => {
-          setSearch(value);
+        onValueChange={(next) => {
+          setSearch(next);
           setLimit(10);
         }}
       >
-        <Field.Input placeholder={placeholder} />
+        <Field.Input placeholder={t("cleanup.search")} />
       </Field.Root>
-      {query && !found.length ? (
-        <Text variant="meta">{t("cleanup.noShows")}</Text>
+      {query && found.length === 0 ? (
+        <Text variant="meta">{t("cleanup.noTitles")}</Text>
       ) : null}
-      {found.slice(0, limit).map(([id, title]) => (
-        <ShowRow
-          key={id}
-          title={title}
+      {found.slice(0, limit).map((title) => (
+        <TitleRow
+          key={`${title.kind}-${title.id}`}
+          title={label(title)}
           action={t("cleanup.protect")}
-          onPress={() => toggle(id)}
+          onPress={() => toggle(String(title.id))}
         />
       ))}
       {found.length > limit ? (
@@ -128,7 +106,7 @@ function TitlePicker(
   );
 }
 
-function ShowRow({
+function TitleRow({
   title,
   action,
   onPress,

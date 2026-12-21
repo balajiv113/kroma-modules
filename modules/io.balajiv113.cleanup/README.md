@@ -1,22 +1,34 @@
 # Library Cleanup
 
-The daily task is off by default. When enabled, it permanently deletes eligible episodes. It keeps the show monitored and leaves watch history intact.
+Deletes watched episodes, and optionally watched movies, and stops monitoring the deleted episodes. Watch history is kept. Off by default.
 
-1. In **Admin → Maintenance → Library Cleanup**, select everyone who must finish each episode. You can select just yourself.
-2. Choose how long to keep watched episodes (seven days by default), how many of the newest episodes to protect per show (two by default, zero to disable), and the maximum deletions in a rolling 24 hours (50 by default). Manual runs count toward the same limit.
-3. Search your library by title or year and choose **Keep** to protect an entire show. The picker lists shows matched to TMDB. Existing viewer and show selections carry over from 0.1.0.
-4. Enable deletion when ready and choose **Save cleanup settings**. To change the default 03:00 schedule, choose an hour and minute and select **Save daily schedule**. This replaces any custom schedule. A paused job must be resumed in **Admin → Tasks**.
+## Settings
 
-Only monitored, numbered episodes marked available with a single video qualify. This includes manually added library files. Cleanup and requeueing do not read download history or queue status. All selected viewers must have watched after the episode was added to the library, the file was last modified and any previous cleanup of that episode. A newer resume point, recent progress, an open request, or an unexpected size or modification time prevents deletion. The task uses saved progress, not a live stream lock.
+Configure everything on **Admin → Maintenance → Library Cleanup**. The module adds no entries to Module Settings.
 
-The module removes the episode's individual monitoring row, deletes its video and matching text subtitles, then requests a library scan. It skips movies, specials, multi-episode files and ambiguous copies. It never opens the download folder. Use the official **Delete after import** setting for torrent data. Other hard links and filesystem snapshots can retain disk space.
+- **Delete watched episodes** and **Delete watched movies** turn each kind on. Both are off by default.
+- **Viewers**: choose everyone who must finish a title. Nothing is deleted while none is selected.
+- **Days to keep**: retention after the last required watch. Applies to episodes and movies.
+- **Newest episodes to keep per show**: episodes only. Movies have no sequence.
+- **Maximum deletions in 24 hours**: one shared limit across episodes and movies.
+- **Titles to keep**: series or movies that are never deleted. Search by title or year.
 
-After the scan, use **Download again** in the cleanup history to follow that episode again and trigger an automatic search. Keep the show monitored and automatic acquisition enabled. A new download needs an available release. The history stores metadata, not a backup of the file. The page shows the latest 500 entries.
+Settings are saved in the module's own database. Values saved in version 0.1.6 through Module Settings are not carried over, so set them again once.
+
+The schedule is in the same page, and runs at 03:00 by default. You can also run the task from **Admin → Tasks → Clean up watched episodes and movies**.
+
+## History
+
+**Admin → Maintenance → Library Cleanup** lists recently deleted titles. **Download again** monitors the episode or movie again and starts an automatic search. A new download needs an available release. The history stores metadata, not a copy of the file. It shows the latest 500 entries.
+
+## What is deleted
+
+Only monitored items with a single video file qualify. Each selected viewer must have finished the title after it was added to the library and after the file was last modified. Recent or unfinished playback, an open request, a changed file size or modification time, or an ambiguous match prevents deletion. Multi-episode files, specials and items classified as neither episode nor movie are skipped.
+
+Cleanup removes the video and its matching text subtitles, then requests a library scan. It never opens the download folder. Use the official **Delete after import** setting for torrent data. Hard links and filesystem snapshots can keep disk space in use.
 
 ## When nothing was deleted
 
-The `libraries` line counts the library definitions Kroma returned by type. Cleanup checks items Kroma classifies as episodes, including those in a Movies library. Items classified as movies are excluded. Each file must be inside a configured folder belonging to its own library. If Kroma returns no definitions at all, check the library configuration and module access before running cleanup again.
+Look for `Library Cleanup:` in the module log after the next run. The log shows the retention settings, the library folders found, the remaining daily allowance, and the number of items skipped for each reason. Each item counts once, under the first rule that blocked it. `checked=0` means nothing was examined. Check the lines before it for a disabled task or a full 24-hour allowance.
 
-Look for `Library Cleanup:` in the module log after the next scheduled run. The task logs its retention settings, viewer count, configured library folders and remaining allowance. Each present episode counts once under the first rule that blocked it. For example, `skipped=12 reason=monitoring: wanted` means Kroma still considers those 12 episodes missing. `checked=0` means the task didn't examine any episodes. Check the preceding lines for a disabled task or a full 24-hour allowance.
-
-Deletion lines identify the show by TMDB ID and give the season and episode. `video_bytes` counts the size of deleted videos, not the space the filesystem actually reclaimed. The logs omit viewer IDs and file paths.
+Deletion lines identify the title by TMDB ID and give the season and episode. `video_bytes` counts the size of the deleted videos, not the space the filesystem reclaimed. The logs omit viewer IDs and file paths.
