@@ -1,4 +1,4 @@
-use super::{Episode, Rules};
+use super::{Candidate, Rules};
 use kroma::anyhow::Result;
 use rusqlite::{params, Connection};
 use std::collections::BTreeMap;
@@ -15,14 +15,20 @@ impl Summary {
         *self.skipped.entry(reason.to_owned()).or_default() += 1;
     }
 
-    pub(super) fn deleted(&mut self, e: &Episode) {
+    pub(super) fn merge(&mut self, other: Self) {
+        self.removed += other.removed;
+        self.bytes = self.bytes.saturating_add(other.bytes);
+        for (reason, count) in other.skipped {
+            *self.skipped.entry(reason).or_default() += count;
+        }
+    }
+
+    pub(super) fn deleted(&mut self, e: &Candidate) {
         self.removed += 1;
         self.bytes = self.bytes.saturating_add(e.bytes);
         kroma::tracing::info!(
-            "Library Cleanup: deleted show={} S{:02}E{:02} video_bytes={}",
-            e.show,
-            e.season,
-            e.episode,
+            "Library Cleanup: deleted {} video_bytes={}",
+            e.label(),
             e.bytes
         );
     }
@@ -45,34 +51,36 @@ pub(super) fn candidates(
     db: &Connection,
     rules: &Rules,
     item: Option<&str>,
-) -> Result<(Vec<Episode>, Summary)> {
+) -> Result<(Vec<Candidate>, Summary)> {
     let mut stmt = db.prepare(include_str!("candidates.sql"))?;
     let mut rows = stmt.query(params![
         rules.ids,
         rules.count,
         rules.cutoff,
         item,
-        rules.latest
+        rules.latest,
+        rules.kind
     ])?;
     let mut summary = Summary::default();
-    let mut episodes = Vec::new();
+    let mut items = Vec::new();
     while let Some(row) = rows.next()? {
         if let Some(reason) = row.get::<_, Option<String>>(14)? {
             summary
                 .skipped
                 .insert(reason, usize::try_from(row.get::<_, i64>(15)?)?);
         } else {
-            episodes.push(episode(row)?);
+            items.push(candidate(row, rules.kind)?);
         }
     }
-    Ok((episodes, summary))
+    Ok((items, summary))
 }
 
-fn episode(r: &rusqlite::Row<'_>) -> rusqlite::Result<Episode> {
-    Ok(Episode {
+fn candidate(r: &rusqlite::Row<'_>, kind: &'static str) -> rusqlite::Result<Candidate> {
+    Ok(Candidate {
+        kind,
         item: r.get(0)?,
         wanted: r.get(1)?,
-        show: r.get(2)?,
+        tmdb_id: r.get(2)?,
         title: r.get(3)?,
         season: r.get(4)?,
         episode: r.get(5)?,

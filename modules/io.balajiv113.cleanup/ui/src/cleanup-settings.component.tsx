@@ -16,11 +16,14 @@ import {
 } from "@kromatv/ui/kit";
 import { useState } from "react";
 import { z } from "zod";
-import { ShowPicker, ViewerPicker } from "./pickers.component";
+import { MoviePicker, ShowPicker, ViewerPicker } from "./pickers.component";
 
 const moduleId = ModuleId.parse("io.balajiv113.cleanup");
 const Settings = z.object({
   enabled: z.boolean().default(false),
+  movies: z.boolean().default(false),
+  movieDays: z.number().int().min(1).max(365).default(30),
+  keepMovies: z.string().default(""),
   days: z.number().int().min(1).max(365).default(7),
   latest: z.number().int().min(0).max(100).default(2),
   limit: z.number().int().min(1).max(500).default(50),
@@ -54,7 +57,9 @@ function Editor({
   const [draft, setDraft] = useState(initial);
   const [baseline, setBaseline] = useState(initial);
   const [saved, setSaved] = useState(false);
-  const changed = Settings.keyof().options.filter((key) => baseline[key] !== draft[key]);
+  const changed = Settings.keyof().options.filter(
+    (key) => baseline[key] !== draft[key],
+  );
   const unchanged = changed.length === 0;
   const action = useAsyncAction();
   const change = (patch: Partial<Settings>) => {
@@ -64,7 +69,9 @@ function Editor({
     action.run(
       async () => {
         const values = Settings.parse(draft);
-        const patch = Object.fromEntries(changed.map((key) => [key, values[key]]));
+        const patch = Object.fromEntries(
+          changed.map((key) => [key, values[key]]),
+        );
         await client.modules.saveConfig(moduleId, patch);
         setBaseline(draft);
         setSaved(true);
@@ -72,7 +79,7 @@ function Editor({
       },
       () => t("cleanup.saveFailed"),
     );
-  const missing = draft.enabled && !draft.viewers.trim();
+  const missing = (draft.enabled || draft.movies) && !draft.viewers.trim();
   return (
     <Surface radius="xl" pad="lg">
       <Box gap={18}>
@@ -85,12 +92,34 @@ function Editor({
           />
         </Row>
         <Text variant="meta">{t("config.warning")}</Text>
+        <Row justify="space-between" align="center">
+          <Text>{t("config.movies")}</Text>
+          <Switch
+            label={t("config.movies")}
+            checked={draft.movies}
+            onCheckedChange={(movies) => change({ movies })}
+          />
+        </Row>
+        {draft.movies ? (
+          <Text variant="meta">{t("config.movieWarning")}</Text>
+        ) : null}
         <ViewerPicker
           value={draft.viewers}
           onChange={(viewers) => change({ viewers })}
         />
         <Limits draft={draft} change={change} />
-        <ShowPicker value={draft.keep} onChange={(keep) => change({ keep })} />
+        {draft.enabled ? (
+          <ShowPicker
+            value={draft.keep}
+            onChange={(keep) => change({ keep })}
+          />
+        ) : null}
+        {draft.movies ? (
+          <MoviePicker
+            value={draft.keepMovies}
+            onChange={(keepMovies) => change({ keepMovies })}
+          />
+        ) : null}
         {missing ? (
           <Text color="danger">{t("cleanup.selectViewer")}</Text>
         ) : null}
@@ -113,6 +142,7 @@ function Limits({
   const fields = [
     {
       label: t("config.days"),
+      visible: draft.enabled,
       value: draft.days,
       min: 1,
       max: 365,
@@ -120,13 +150,23 @@ function Limits({
     },
     {
       label: t("config.latest"),
+      visible: draft.enabled,
       value: draft.latest,
       min: 0,
       max: 100,
       pick: (latest: number) => change({ latest }),
     },
     {
+      label: t("config.movieDays"),
+      visible: draft.movies,
+      value: draft.movieDays,
+      min: 1,
+      max: 365,
+      pick: (movieDays: number) => change({ movieDays }),
+    },
+    {
       label: t("config.limit"),
+      visible: true,
       value: draft.limit,
       min: 1,
       max: 500,
@@ -135,24 +175,26 @@ function Limits({
   ];
   return (
     <Box gap={10}>
-      {fields.map((field) => (
-        <Row key={field.label} align="center" justify="space-between" gap={8}>
-          <Box flex>
-            <Text>{field.label}</Text>
-          </Box>
-          <Box w={128}>
-            <NumberField
-              size="sm"
-              label={field.label}
-              value={field.value}
-              min={field.min}
-              max={field.max}
-              step={1}
-              onValueChange={field.pick}
-            />
-          </Box>
-        </Row>
-      ))}
+      {fields
+        .filter((field) => field.visible)
+        .map((field) => (
+          <Row key={field.label} align="center" justify="space-between" gap={8}>
+            <Box flex>
+              <Text>{field.label}</Text>
+            </Box>
+            <Box w={128}>
+              <NumberField
+                size="sm"
+                label={field.label}
+                value={field.value}
+                min={field.min}
+                max={field.max}
+                step={1}
+                onValueChange={field.pick}
+              />
+            </Box>
+          </Row>
+        ))}
     </Box>
   );
 }

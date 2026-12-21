@@ -1,7 +1,7 @@
 import { useT } from "@kromatv/module-sdk";
 import { Box, Button, Checkbox, Field, Row, Text } from "@kromatv/ui/kit";
 import { useState } from "react";
-import { useShows, useViewers } from "./api.gen";
+import { useMovies, useShows, useViewers, type Title } from "./api.gen";
 
 type Picker = Readonly<{ value: string; onChange: (value: string) => void }>;
 
@@ -56,13 +56,27 @@ export function ViewerPicker(props: Picker) {
 }
 
 export function ShowPicker(props: Picker) {
+  const shows = useShows();
+  return <TitlePicker {...props} titles={shows} category="show" />;
+}
+
+export function MoviePicker(props: Picker) {
+  const movies = useMovies();
+  return <TitlePicker {...props} titles={movies} category="movie" />;
+}
+
+function TitlePicker(
+  props: Picker &
+    Readonly<{ titles: readonly Title[]; category: "movie" | "show" }>,
+) {
   const t = useT();
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(10);
-  const shows = useShows();
+  const movie = props.category === "movie";
+  const placeholder = movie ? t("cleanup.searchMovies") : t("cleanup.search");
   const { ids, toggle } = selection(props);
   const names = new Map(
-    shows.map((show) => [
+    props.titles.map((show) => [
       String(show.id),
       show.year ? `${show.title} (${show.year})` : show.title,
     ]),
@@ -73,7 +87,7 @@ export function ShowPicker(props: Picker) {
   );
   return (
     <Box gap={10}>
-      <Text>{t("config.keep")}</Text>
+      <Text>{movie ? t("config.keepMovies") : t("config.keep")}</Text>
       {[...ids].map((id) => (
         <ShowRow
           key={id}
@@ -83,14 +97,14 @@ export function ShowPicker(props: Picker) {
         />
       ))}
       <Field.Root
-        label={t("cleanup.search")}
+        label={placeholder}
         value={search}
         onValueChange={(value) => {
           setSearch(value);
           setLimit(10);
         }}
       >
-        <Field.Input placeholder={t("cleanup.search")} />
+        <Field.Input placeholder={placeholder} />
       </Field.Root>
       {query && !found.length ? (
         <Text variant="meta">{t("cleanup.noShows")}</Text>

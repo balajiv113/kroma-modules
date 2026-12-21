@@ -30,8 +30,11 @@ function History() {
       {entries.map((entry) => (
         <Row key={entry.id} justify="space-between" align="center">
           <Text>
-            {entry.title} · S{entry.season}E{entry.episode} ·{" "}
-            {new Date(entry.removedAt).toLocaleDateString()}
+            {entry.title} ·{" "}
+            {entry.kind === "movie"
+              ? (entry.year ?? t("cleanup.film"))
+              : `S${entry.season}E${entry.episode}`}{" "}
+            · {new Date(entry.removedAt).toLocaleDateString()}
           </Text>
           {entry.state === "requested" ? (
             <Text>{t("cleanup.queued")}</Text>

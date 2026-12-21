@@ -1,6 +1,9 @@
 use rusqlite::{params, Connection};
 use std::fs;
 
+mod library_kind;
+mod movies;
+
 struct Library {
     db: Connection,
     store: Connection,
@@ -26,6 +29,9 @@ impl Library {
         let store = Connection::open_in_memory().unwrap();
         store
             .execute_batch(include_str!("../../migrations/0001_history.sql"))
+            .unwrap();
+        store
+            .execute_batch(include_str!("../../migrations/0002_movies.sql"))
             .unwrap();
         db.execute_batch(include_str!("fixture.sql")).unwrap();
         let file = dir.join("Show.S01E02.mkv");
@@ -226,7 +232,7 @@ fn a_zero_deletion_run_accounts_for_each_blocked_episode_once() {
         ("UPDATE files SET size=6", "file size changed"),
         (
             "UPDATE items SET library='other'",
-            "outside configured show folders",
+            "outside configured library folders",
         ),
         (
             "INSERT INTO files VALUES ('i','other',1,1)",

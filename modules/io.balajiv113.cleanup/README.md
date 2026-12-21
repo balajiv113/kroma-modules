@@ -15,8 +15,8 @@ After the scan, use **Download again** in the cleanup history to follow that epi
 
 ## When nothing was deleted
 
-The `libraries` line counts the library definitions Kroma returned by type. Cleanup checks episode files in shows, mixed and auto-detected libraries. Movie-only libraries are excluded. Each file must be inside a configured folder belonging to its own library. If Kroma returns no definitions at all, check the library configuration and module access before running cleanup again.
+The `libraries` line counts the library definitions Kroma returned by type. Cleanup checks items Kroma classifies as episodes, including those in a Movies library. Items classified as movies are excluded. Each file must be inside a configured folder belonging to its own library. If Kroma returns no definitions at all, check the library configuration and module access before running cleanup again.
 
-Look for `Library Cleanup:` in the module log after the next scheduled run. The task logs its retention settings, viewer count, available show folders and remaining allowance. Each present episode counts once under the first rule that blocked it. For example, `skipped=12 reason=monitoring: wanted` means Kroma still considers those 12 episodes missing. `checked=0` means the task didn't examine any episodes. Check the preceding lines for a disabled task or a full 24-hour allowance.
+Look for `Library Cleanup:` in the module log after the next scheduled run. The task logs its retention settings, viewer count, configured library folders and remaining allowance. Each present episode counts once under the first rule that blocked it. For example, `skipped=12 reason=monitoring: wanted` means Kroma still considers those 12 episodes missing. `checked=0` means the task didn't examine any episodes. Check the preceding lines for a disabled task or a full 24-hour allowance.
 
 Deletion lines identify the show by TMDB ID and give the season and episode. `video_bytes` counts the size of deleted videos, not the space the filesystem actually reclaimed. The logs omit viewer IDs and file paths.

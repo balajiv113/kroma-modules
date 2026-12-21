@@ -1,8 +1,8 @@
-use super::{Episode, Roots};
+use super::{Candidate, Roots};
 use kroma::anyhow::{ensure, Result};
 use std::{fs, path::Path, time::UNIX_EPOCH};
 
-pub(super) fn episode_roots(libraries: Vec<kroma::host::LibraryFolders>) -> Roots {
+pub(super) fn library_roots(libraries: Vec<kroma::host::LibraryFolders>) -> Roots {
     if libraries.is_empty() {
         kroma::tracing::warn!("Library Cleanup: Kroma returned no library definitions; check library configuration and host access");
         return Vec::new();
@@ -13,13 +13,11 @@ pub(super) fn episode_roots(libraries: Vec<kroma::host::LibraryFolders>) -> Root
     kroma::tracing::info!("Library Cleanup: libraries shows={shows} mixed={mixed} auto={auto} movies={movies} other={other}");
     let roots: Roots = libraries
         .into_iter()
-        .filter(|l| matches!(l.kind.as_str(), "shows" | "mixed" | ""))
+        .filter(|l| matches!(l.kind.as_str(), "shows" | "mixed" | "movies" | ""))
         .flat_map(|l| l.folders.into_iter().map(move |f| (l.id.clone(), f.into())))
         .collect();
     if roots.is_empty() {
-        kroma::tracing::warn!(
-            "Library Cleanup: no folders configured for shows, mixed or automatic libraries"
-        );
+        kroma::tracing::warn!("Library Cleanup: no folders configured for supported libraries");
     }
     roots
 }
@@ -34,7 +32,7 @@ fn canonical(path: &Path) -> Option<std::path::PathBuf> {
     path.canonicalize().ok()
 }
 
-pub(super) fn check(e: &Episode, roots: &Roots) -> Result<(), &'static str> {
+pub(super) fn check(e: &Candidate, roots: &Roots) -> Result<(), &'static str> {
     let path = Path::new(&e.path);
     if !path.is_absolute() {
         return Err("relative file path");
@@ -43,7 +41,7 @@ pub(super) fn check(e: &Episode, roots: &Roots) -> Result<(), &'static str> {
         id == &e.library && root.parent().is_some() && root.is_absolute() && path.starts_with(root)
     });
     if !under {
-        return Err("outside configured show folders");
+        return Err("outside configured library folders");
     }
     let ext = path
         .extension()
@@ -62,7 +60,7 @@ pub(super) fn check(e: &Episode, roots: &Roots) -> Result<(), &'static str> {
     check_metadata(e, path)
 }
 
-fn check_metadata(e: &Episode, path: &Path) -> Result<(), &'static str> {
+fn check_metadata(e: &Candidate, path: &Path) -> Result<(), &'static str> {
     let meta = fs::symlink_metadata(path).map_err(|_| "cannot read file metadata")?;
     if !meta.is_file() {
         return Err("not a regular file");
@@ -80,7 +78,7 @@ fn check_metadata(e: &Episode, path: &Path) -> Result<(), &'static str> {
     Ok(())
 }
 
-pub(super) fn remove(e: &Episode, roots: &Roots) -> Result<()> {
+pub(super) fn remove(e: &Candidate, roots: &Roots) -> Result<()> {
     ensure!(check(e, roots).is_ok(), "Library file changed");
     fs::remove_file(&e.path)?;
     Ok(())
@@ -120,7 +118,7 @@ mod tests {
     use kroma::host::LibraryFolders;
 
     #[test]
-    fn episodes_in_mixed_and_auto_detected_libraries_keep_their_own_folders() {
+    fn each_supported_library_keeps_its_own_folders() {
         let libraries = ["shows", "mixed", "", "movies", "unknown"]
             .into_iter()
             .enumerate()
@@ -132,14 +130,15 @@ mod tests {
             })
             .collect();
 
-        let roots = episode_roots(libraries);
+        let roots = library_roots(libraries);
 
         assert_eq!(
             roots,
             vec![
                 ("0".into(), "/media/0".into()),
                 ("1".into(), "/media/1".into()),
-                ("2".into(), "/media/2".into())
+                ("2".into(), "/media/2".into()),
+                ("3".into(), "/media/3".into())
             ]
         );
     }
