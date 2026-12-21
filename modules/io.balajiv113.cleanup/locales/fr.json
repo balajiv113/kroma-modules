@@ -1,0 +1,18 @@
+{
+  "nav.cleanup": "Nettoyage de la médiathèque",
+  "cleanup.setup": "Dans Modules, ouvrez les réglages du nettoyage de la médiathèque. Indiquez les identifiants de toutes les personnes qui doivent avoir vu chaque épisode avant sa suppression.",
+  "cleanup.history": "Épisodes supprimés récemment",
+  "cleanup.empty": "Aucun épisode supprimé pour le moment.",
+  "cleanup.restore": "Télécharger à nouveau",
+  "cleanup.queued": "Demande envoyée",
+  "cleanup.busy": "Demande impossible. Vérifiez que la série est suivie et que l’analyse de la médiathèque est terminée.",
+  "config.enabled": "Supprimer les épisodes vus",
+  "config.warning": "Les épisodes vus sont supprimés définitivement et leur suivi s’arrête. Vous pourrez les télécharger à nouveau s’ils sont encore disponibles.",
+  "config.viewers": "Identifiants des utilisateurs",
+  "config.viewersHelp": "Copiez les identifiants depuis la page de nettoyage et séparez-les par des virgules. Chaque personne indiquée doit avoir vu l’épisode.",
+  "config.days": "Jours de conservation après le dernier visionnage",
+  "config.keep": "Séries à conserver",
+  "config.keepHelp": "Saisissez les identifiants TMDB des séries à exclure du nettoyage, séparés par des virgules.",
+  "jobs.cleanup.episodes.name": "Supprimer les épisodes vus",
+  "jobs.cleanup.episodes.description": "Arrête le suivi des épisodes vus et supprime leurs fichiers à la fin du délai de conservation."
+}

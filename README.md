@@ -17,6 +17,7 @@ Keep the official registry enabled. Refresh the store and install the modules yo
 | Module | What it does |
 | --- | --- |
 | Tamil Indexer | Matches new releases to TMDB and answers searches through the official Indexers module. |
+| [Library Cleanup](modules/io.balajiv113.cleanup/README.md) | Unfollows and permanently deletes watched episodes after a retention period. Off by default. |
 
 For Tamil Indexer, use Kroma 0.1.39 or later. The reference setup uses Indexers 0.4.73, Downloads 0.7.60 and Acquisition 0.5.61. Under **Admin → Indexers**, add Tamil Indexer, set the site URL and test it. If you already have an entry, test that entry instead.
 

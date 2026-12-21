@@ -31,6 +31,11 @@ build_module() (
     mkdir "$module"
     trap 'rm -rf "$module"' EXIT
     rsync -a --exclude target --exclude node_modules --exclude .git "$root/$module/" "$module/"
+    if [[ -d "$module/ui" ]]; then
+        bun run gen:types
+        mkdir -p "$module/node_modules/@types"
+        ln -s "$checkout/packages/module-sdk/node_modules/@types/react" "$module/node_modules/@types/react"
+    fi
     cargo test --locked --manifest-path "$module/server/Cargo.toml" --target-dir "target/tests/$id"
     bun run kroma check "$module"
     bun run kroma build "$module"
