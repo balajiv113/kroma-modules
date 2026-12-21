@@ -1,14 +1,14 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-21T11:21:03.036Z",
+  "generatedAt": "2026-12-21T12:24:13.356Z",
   "modules": [
     {
       "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
       "schemaVersion": 3,
       "id": "io.balajiv113.cleanup",
       "name": "Library Cleanup",
-      "version": "0.1.5",
-      "description": "Unfollows and deletes monitored library episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
+      "version": "0.1.6",
+      "description": "Deletes watched episodes and optionally movies after everyone you select has finished them. Keeps a history for requesting another copy.",
       "engines": {
         "server": ">=0.1.39"
       },
@@ -19,6 +19,27 @@
           "type": "bool",
           "default": "false",
           "help": "config.warning"
+        },
+        {
+          "key": "movies",
+          "label": "config.movies",
+          "type": "bool",
+          "default": "false",
+          "help": "config.movieWarning"
+        },
+        {
+          "key": "movieDays",
+          "label": "config.movieDays",
+          "type": "number",
+          "default": "30",
+          "min": 1,
+          "max": 365
+        },
+        {
+          "key": "keepMovies",
+          "label": "config.keepMovies",
+          "type": "string",
+          "help": "config.keepHelp"
         },
         {
           "key": "viewers",
@@ -85,6 +106,8 @@
             "metadata_core.tmdb_id",
             "monitored.kind",
             "monitored.tmdb_id",
+            "monitored.title",
+            "monitored.year",
             "monitored.known_episodes",
             "wanted",
             "requests.id",
@@ -112,20 +135,20 @@
       "artifacts": [
         {
           "file": "io.balajiv113.cleanup.kmod",
-          "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.5/io.balajiv113.cleanup.kmod",
-          "size": 535010,
-          "sha256": "e937d0c5bc480f33f9615687e476d8fb8e0794bb97173cfd608b3787072e9991",
-          "contentHash": "c248ce6b7013238d4ca4e93769ad129288d8e1123ca739aa5f407759761420ff",
+          "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.6/io.balajiv113.cleanup.kmod",
+          "size": 538919,
+          "sha256": "3a5bc7d683e8d4ab121ccc678a7d5da4e8f1db7e564fb09319adae90252eb4c8",
+          "contentHash": "1f6307d3d770299ae08e3e2eb6c9775e3cc0a95359c434e956c0c44e8c292b23",
           "signature": {
             "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
-            "value": "w8kiHfFBy6Fbdvi9QovoH4WzgWRlHu4kW9QSGkLO3sc6KzvNwQJ7V7aYdz4dwkQrm8fZjGsM3zBososmHhOnAA=="
+            "value": "bwi0Dae1vtvlh15iBZXpLe/NznN3ZDJhjL57dWoenlZIQmgrev05SHLnCuISrP6T4YygwCnmRm1/Is1r9p+QDA=="
           }
         }
       ],
       "file": "io.balajiv113.cleanup.kmod",
-      "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.5/io.balajiv113.cleanup.kmod",
-      "size": 535010,
-      "sha256": "e937d0c5bc480f33f9615687e476d8fb8e0794bb97173cfd608b3787072e9991"
+      "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.6/io.balajiv113.cleanup.kmod",
+      "size": 538919,
+      "sha256": "3a5bc7d683e8d4ab121ccc678a7d5da4e8f1db7e564fb09319adae90252eb4c8"
     },
     {
       "$schema": "https://modules.kroma.tv/schemas/3/manifest.json",
