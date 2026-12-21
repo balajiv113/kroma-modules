@@ -4,7 +4,7 @@
     "name": "Library Cleanup",
     "description": "Unfollows and deletes monitored library episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzU5NTUiLz48cGF0aCBkPSJNMTMgMTZoMzh2MjZIMTN6bTExIDM1aDE2TTIyIDI4bDcgNyAxMy0xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "schemaVersion": 3,
     "engines": {
       "server": ">=0.1.39"
@@ -59,13 +59,13 @@
     },
     "artifacts": [
       {
-        "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.3/io.balajiv113.cleanup.kmod",
-        "size": 529471,
-        "integrity": "sha256-iMgwrXCXa4jBGUGx/Eqh4UrKWDvj2sWgl2DsB88duhc=",
-        "contentHash": "sha256-cLKdBMObXfzNr8Pyx6k0A1S+hzcvWUO6kT+bwCjyUTE=",
+        "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.4/io.balajiv113.cleanup.kmod",
+        "size": 534388,
+        "integrity": "sha256-SL1qjBDPNpamCIkv9I+zyltnaB9Vz5Q3tn/BoW3Fhqc=",
+        "contentHash": "sha256-c1tZEOjts61DHPLI8rYrRwxKp+bC33hz/bJDTDGFzMg=",
         "signature": {
           "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
-          "value": "T96m1oinZbkS9X+QyrR2Ptt3wLICNUNfLNlg4PTQNpMGoVTmTMM9gS3/CLd7EuKg71hm3MjC0fgr9ZrfQAjFBQ=="
+          "value": "z9kYBlLwQTzj+pP1XG2afR/ZRgiYvgCWHhVYfW4V9Wwqr9FitcjcoWMpRGqlErYiITkil6AcYHGEebANbkldAg=="
         }
       }
     ]
