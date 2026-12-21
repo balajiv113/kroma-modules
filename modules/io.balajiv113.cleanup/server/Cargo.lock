@@ -525,7 +525,7 @@ dependencies = [
 
 [[package]]
 name = "kroma-library-cleanup"
-version = "0.1.6"
+version = "0.1.8"
 dependencies = [
  "kroma",
  "kroma-sqlite-guest",

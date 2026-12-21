@@ -3,7 +3,7 @@
   "schemaVersion": 3,
   "id": "io.balajiv113.cleanup",
   "name": "Library Cleanup",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "feRemote": {
     "module": "./remoteEntry.js"
   },

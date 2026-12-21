@@ -31,12 +31,14 @@ export function ViewerPicker(props: Picked) {
     <Box gap={10}>
       <Text>{t("cleanup.viewers")}</Text>
       {viewers.map(({ id, username }) => (
-        <Checkbox
-          key={id}
-          checked={ids.has(id)}
-          label={username}
-          onCheckedChange={() => toggle(id)}
-        />
+        <Row key={id} align="center" gap={10}>
+          <Checkbox
+            checked={ids.has(id)}
+            label={username}
+            onCheckedChange={() => toggle(id)}
+          />
+          <Text>{username}</Text>
+        </Row>
       ))}
     </Box>
   );
