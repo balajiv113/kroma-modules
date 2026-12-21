@@ -4,7 +4,7 @@
     "name": "Library Cleanup",
     "description": "Deletes watched episodes, and optionally movies, after everyone you select has finished them. Configure it on the Library Cleanup page.",
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMzU5NTUiLz48cGF0aCBkPSJNMTMgMTZoMzh2MjZIMTN6bTExIDM1aDE2TTIyIDI4bDcgNyAxMy0xMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "schemaVersion": 3,
     "engines": {
       "server": ">=0.1.39"
@@ -61,13 +61,13 @@
     },
     "artifacts": [
       {
-        "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.7/io.balajiv113.cleanup.kmod",
-        "size": 542470,
-        "integrity": "sha256-VVy2fQVHTsULeW+8e03FE+7v384OxkAvVwpHTP0eaxg=",
-        "contentHash": "sha256-RD7uItsa4X3VzSm9T3e8CqblAAPHtKEOIVsOfNUR3D4=",
+        "url": "https://github.com/balajiv113/kroma-modules/releases/download/io.balajiv113.cleanup@0.1.8/io.balajiv113.cleanup.kmod",
+        "size": 542478,
+        "integrity": "sha256-8vKxF3YFTNNkhMzL6WSch2bvuDR+As1V7NluSu0P7+k=",
+        "contentHash": "sha256-F8WgZIQxpSB49dYQxcll/hoS68qYq+/g5LeQvJt+X/o=",
         "signature": {
           "publicKey": "ed25519-IqBaxiqr6fTZ6kn6OCpOum4u33YHc4+H796lUOHzWQw=",
-          "value": "gN6+ycGLk5t0kFA7VQcjTScsM/FAbNdWnN/zZ/UXbCDnyt5TcR7ta33X8x5x1klfxCO5d3R0UbOeX2eIePg9CQ=="
+          "value": "WO2BGjKUE0FHEr/jKzxfL43KCnhC7hPIrLExerzVQMBbn2opkhL/RpXr+fg7kqSNWp8h3aai5XRmP2vnKe7IBg=="
         }
       }
     ]
