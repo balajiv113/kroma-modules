@@ -3,9 +3,9 @@
   "schemaVersion": 3,
   "id": "io.balajiv113.cleanup",
   "name": "Library Cleanup",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "feRemote": { "module": "./remoteEntry.js" },
-  "description": "Unfollows and deletes imported episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
+  "description": "Unfollows and deletes monitored library episodes after everyone you select has watched them. Keeps a history for requesting another copy.",
   "engines": { "server": ">=0.1.39" },
   "config": [
     { "key": "enabled", "type": "bool", "label": "config.enabled", "help": "config.warning", "default": "false" },
@@ -16,7 +16,7 @@
     { "key": "keep", "type": "string", "label": "config.keep", "help": "config.keepHelp" }
   ],
   "storage": { "core": {
-    "read": ["users.id", "users.username", "shows.id", "shows.title", "shows.year", "watched", "progress", "items.id", "items.kind", "items.library", "items.show_id", "items.season", "items.episode", "items.episode_end", "items.absent_since", "files.item_id", "files.abs_path", "files.size", "files.mtime", "metadata_core.subject_id", "metadata_core.subject_kind", "metadata_core.tmdb_id", "monitored.kind", "monitored.tmdb_id", "monitored.known_episodes", "wanted", "requests.id", "requests.status", "downloads.tmdb_id", "downloads.imported_at", "downloads.imported_paths", "downloads.status", "downloads.kind"],
+    "read": ["users.id", "users.username", "shows.id", "shows.title", "shows.year", "watched", "progress", "items.id", "items.kind", "items.library", "items.show_id", "items.season", "items.episode", "items.episode_end", "items.absent_since", "items.added_at", "files.item_id", "files.abs_path", "files.size", "files.mtime", "metadata_core.subject_id", "metadata_core.subject_kind", "metadata_core.tmdb_id", "monitored.kind", "monitored.tmdb_id", "monitored.known_episodes", "wanted", "requests.id", "requests.status"],
     "write": ["wanted"]
   } },
   "permissions": { "fs": { "read": ["media"], "write": ["media"] } }

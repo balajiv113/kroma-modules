@@ -191,7 +191,7 @@ fn clean(
         let Some(current) = candidates(&tx, &rules, Some(&e.item))?.into_iter().next() else {
             continue;
         };
-        if current != e || !history::ready(store, &e)? || !imported_before_watch(&tx, &e)? {
+        if current != e || !history::ready(store, &e)? {
             continue;
         }
         let log = store.unchecked_transaction()?;
@@ -245,18 +245,6 @@ fn candidates(db: &Connection, rules: &Rules, item: Option<&str>) -> Result<Vec<
         },
     )?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
-}
-
-fn imported_before_watch(db: &Connection, e: &Episode) -> Result<bool> {
-    let mut stmt = db.prepare("SELECT imported_paths, imported_at FROM downloads WHERE kind IN ('episode','season') AND tmdb_id=?1 AND status='imported' AND imported_at IS NOT NULL AND imported_paths IS NOT NULL ORDER BY imported_at DESC")?;
-    let mut rows = stmt.query([e.show])?;
-    while let Some(row) = rows.next()? {
-        let paths: Vec<String> = serde_json::from_str(&row.get::<_, String>(0)?)?;
-        if paths.contains(&e.path) {
-            return Ok(row.get::<_, i64>(1)? < e.watched);
-        }
-    }
-    Ok(false)
 }
 
 #[cfg(test)]

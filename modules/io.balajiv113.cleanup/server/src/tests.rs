@@ -29,7 +29,7 @@ impl Library {
             .unwrap();
         db.execute_batch(include_str!("fixture.sql")).unwrap();
         let file = dir.join("Show.S01E02.mkv");
-        fs::write(&file, "video").unwrap();
+        write_copy(&file, 1_766_188_800);
         let time = fs::metadata(&file)
             .unwrap()
             .modified()
@@ -40,11 +40,6 @@ impl Library {
         db.execute(
             "INSERT INTO files VALUES ('i',?1,5,?2)",
             params![file.to_str(), i64::try_from(time).unwrap()],
-        )
-        .unwrap();
-        db.execute(
-            "INSERT INTO downloads VALUES (9, 'episode', 'imported', json_array(?1), 1000)",
-            [file.to_str()],
         )
         .unwrap();
         Self { db, store, dir }
@@ -75,8 +70,19 @@ impl Library {
     }
 }
 
+fn write_copy(file: &std::path::Path, seconds: u64) {
+    fs::write(file, "video").unwrap();
+    let stamp = std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds);
+    fs::File::options()
+        .write(true)
+        .open(file)
+        .unwrap()
+        .set_modified(stamp)
+        .unwrap();
+}
+
 #[test]
-fn cleanup_unfollows_only_the_watched_episode_and_preserves_watch_history() {
+fn cleanup_without_downloads_unfollows_only_the_watched_episode_and_preserves_watch_history() {
     let mut lib = Library::new();
     let sub = lib.dir.join("Show.S01E02.en.srt");
     let other = lib.dir.join("Show.S01E03.en.srt");
@@ -113,7 +119,7 @@ fn a_new_copy_needs_fresh_watches_and_restore_only_queues_once() {
 
     let queued = super::history::requeue(&mut lib.db, &lib.store, 1).unwrap();
     let repeated = super::history::requeue(&mut lib.db, &lib.store, 1).unwrap();
-    fs::write(lib.dir.join("Show.S01E02.mkv"), "video").unwrap();
+    write_copy(&lib.dir.join("Show.S01E02.mkv"), 1_766_188_800);
     lib.db.execute_batch("UPDATE items SET absent_since=NULL; UPDATE wanted SET status='available' WHERE id='w';").unwrap();
     lib.clean();
 
@@ -175,13 +181,12 @@ fn incomplete_or_recent_watches_and_open_requests_keep_the_file() {
         "UPDATE watched SET watched_at=datetime(1799999999,'unixepoch') WHERE user_id='b'",
         "INSERT INTO progress VALUES ('i','a','2027-01-01')",
         "UPDATE wanted SET request_id='r'; INSERT INTO requests VALUES ('r','pending')",
-        "UPDATE downloads SET imported_at=1799999999000",
+        "UPDATE items SET added_at='2026-01-01T12:00:00Z'",
+        "UPDATE items SET added_at='unknown'",
         "UPDATE monitored SET known_episodes='{}'",
         "UPDATE items SET episode_end=3",
         "UPDATE files SET size=6",
         "UPDATE items SET library='movies'",
-        "INSERT INTO downloads VALUES (9, 'episode','downloading',NULL,NULL)",
-        "DELETE FROM downloads",
         "UPDATE wanted SET status='grabbed'",
         "INSERT INTO files VALUES ('i','other',1,1)",
     ] {
@@ -192,4 +197,27 @@ fn incomplete_or_recent_watches_and_open_requests_keep_the_file() {
 
         assert!(lib.exists(), "{change}");
     }
+}
+
+#[test]
+fn a_replacement_needs_every_selected_viewer_to_finish_the_new_file() {
+    let mut lib = Library::new();
+    let path = lib.dir.join("Show.S01E02.mkv");
+    write_copy(&path, 1_767_268_800);
+    lib.db
+        .execute("UPDATE files SET mtime=1767268800", [])
+        .unwrap();
+
+    lib.clean();
+    let protected = lib.exists();
+    lib.db
+        .execute(
+            "UPDATE watched SET watched_at='2026-01-03' WHERE user_id='a'",
+            [],
+        )
+        .unwrap();
+    lib.clean();
+
+    assert!(protected);
+    assert!(!lib.exists());
 }

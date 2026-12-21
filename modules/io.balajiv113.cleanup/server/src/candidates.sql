@@ -20,12 +20,12 @@ WHERE i.kind='episode' AND i.absent_since IS NULL AND i.episode>0 AND i.season>0
     AND newer.absent_since IS NULL AND newer.season>0 AND newer.episode>0
     AND (newer.season,newer.episode)>(i.season,i.episode))>=?5)
   AND f.size>0 AND f.mtime>0 AND w.status='available' AND date(w.air_date) IS NOT NULL
+  AND unixepoch(i.added_at)>0 AND v.earliest > 1000 * MAX(unixepoch(i.added_at), f.mtime)
   AND json_extract(m.known_episodes, '$."' || i.season || '"')>=i.episode
   AND (w.request_id IS NULL OR w.request_id IN (SELECT id FROM requests WHERE status IN ('available','failed','denied')))
   AND NOT EXISTS (SELECT 1 FROM progress p LEFT JOIN watched seen ON seen.item_id=p.item_id AND seen.user_id=p.user_id
     WHERE p.item_id=i.id AND (unixepoch(p.updated_at) IS NULL OR unixepoch(p.updated_at)*1000>=?3
       OR unixepoch(seen.watched_at) IS NULL OR julianday(p.updated_at)>julianday(seen.watched_at)))
-  AND NOT EXISTS (SELECT 1 FROM downloads d WHERE d.tmdb_id=w.tmdb_id AND d.kind IN ('episode','season') AND d.status NOT IN ('imported','failed','removed'))
   AND NOT EXISTS (SELECT 1 FROM files other WHERE other.item_id=i.id AND other.abs_path<>f.abs_path)
   AND NOT EXISTS (SELECT 1 FROM wanted other WHERE other.kind='episode' AND other.tmdb_id=w.tmdb_id
     AND other.season=i.season AND other.episode=i.episode AND other.id<>w.id)
